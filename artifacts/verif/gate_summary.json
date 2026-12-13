@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T07:48:21.457416+00:00",
+  "campaign": "Chongming-1 (CM1-DUV)",
+  "git_commit": "e5d0d6811b18fab2aec550c6667d68c8ce2ee1a7",
+  "git_tag": "v0.1.0-frozen",
+  "tag_commit_match": true,
+  "working_tree_clean": true,
+  "audit_stage": "PASS_1_PRE_PLOTTING",
+  "overall_pass1_status": "PASS",
+  "gates": {
+    "V-0": {
+      "name": "Provenance & Zero-Hardcoding",
+      "status": "PASS",
+      "checks": {
+        "frozen_head_matches_tag_commit": true,
+        "clean_tracked_working_tree": true,
+        "append_only_archives_present": true,
+        "ast_zero_hardcoded_outputs_17_py_files": true,
+        "dynamic_opensta_clock_coupling_verified": true,
+        "primary_ledgers_hashed_count": 15
+      },
+      "evidence": "AST audit across 17 scripts in src/physics/*.py, src/workloads/*.py, and eda/scripts/*.py confirmed 0 hardcoded PPA/loss/benchmark output literals. All 15 primary ledgers SHA-256 hashed at v0.1.0-frozen (e5d0d68)."
+    },
+    "V-1": {
+      "name": "Physical Conservation & PDK Parity",
+      "status": "PASS",
+      "checks": {
+        "asap7_fakeram7_unit_isolation": true,
+        "gds_lef_1x_212_of_212_zero_err": true,
+        "row_height_0p270_um": true,
+        "zero_dont_use_in_libs_and_9_netlists": true,
+        "all_9_eda_modules_area_diff_0pct": true,
+        "all_9_eda_modules_vcd_cov_100pct": true,
+        "tile_top_spef_shifted_realistically": true,
+        "system_area_conservation_err_0_mm2": true,
+        "system_power_conservation_err_0_w": true,
+        "thermal_fixed_point_converged_all_corners": true,
+        "thermal_energy_balance_lt_1e_12": true,
+        "all_junction_ceilings_satisfied_95_105_85c": true
+      },
+      "evidence": "asap7 (1ps/1ff/1pW) isolated from fakeram7 (1ns/1pf/1uW); 212/212 1x GDS/LEF cells 0.0% error @ 0.270um; 0 dont_use cells across 9 netlists; 100.0% gate VCD coverage; SPEF shift +23.345ps (+2.839%); 0.0 area/power conservation error; 3D thermal converged <=6.6e-4 C with energy balance <=3.85e-14 and max P0 Tj 62.69/62.81/55.55 C <= 95/105/85 C."
+    },
+    "V-2": {
+      "name": "Bit-Exact RTL Parity & Gate LEC",
+      "status": "PASS",
+      "checks": {
+        "cocotb_core_72000_vecs_0_mismatches": true,
+        "cocotb_fabric_48000_vecs_0_mismatches": true,
+        "cocotb_tile_top_2400_cycs_0_mismatches": true,
+        "total_122400_vectors_cycles_verified": true,
+        "eqy_lec_6_of_6_pass": true
+      },
+      "evidence": "Verilator 5.055 + cocotb 2.1.0 passed 122,400 vectors/cycles (72,000 core + 48,000 fabric + 2,400 tile_top coupled) with 0 bit-exact mismatches. EQY formal RTL-to-ASAP7-gate LEC passed 6/6 tasks."
+    },
+    "V-3": {
+      "name": "Formal Safety & Liveness",
+      "status": "PASS",
+      "checks": {
+        "sby_core_4_of_4_pass": true,
+        "sby_fabric_4_of_4_pass": true,
+        "unbounded_prove_shift2_and_plane_b": true,
+        "zero_fail_or_unknown": true
+      },
+      "evidence": "SymbiYosys 0.71 + Bitwuzla 0.9.1 passed 8/8 formal tasks (4/4 core + 4/4 fabric, including unbounded k-induction prove on shift2_bijection and tt_noc_plane_b_safety) with 0 FAIL and 0 UNKNOWN."
+    },
+    "V-4": {
+      "name": "Honest Corners, Ablations, Anti-Double-Counting & H1-H5 Re-Verification",
+      "status": "PASS",
+      "checks": {
+        "pytest_physics_8_of_8_no_skips": true,
+        "pytest_workloads_30_of_30_no_skips": true,
+        "dual_corner_ss_tt_and_routed_derates_reported": true,
+        "duv_3_corners_and_8_pillar_ablations_reported": true,
+        "anti_double_counting_fwht_mxfp4_cr_0p99_bypass_95p41pct": true,
+        "H1_verdict": "PASS",
+        "H2_verdict": "PARTIAL_PASS_WITH_CHARTER_PIVOT",
+        "H3_verdict": "PASS",
+        "H4_verdict": "PASS_WITH_CORNER_DENOMINATOR_NOTE",
+        "H5_verdict": "PASS"
+      },
+      "evidence": "Live pytest 8/8 + 30/30 PASS (0 skips). Independent recomputation confirms H1 (5.31x dual-sublane / 2.66x single-block TFLOPS/mm^2, 0.17x / 0.34x energy/op, 72.12% router area cut), H2 honest Charter pivot (MXFP8 +0.549% PASS, MXFP4 +3.808% & Hybrid +4.150% > 1.5% -> lock default pre-training to MXFP8/MXFP6 and MXFP4 to inference/QAT; 36b CSA 1,798x-30,783x lower K-scaling error vs Hopper 14b), H3 (1.3842x AdamW, 1.4088x SwiGLU 2:4, Mode P <0.03% PPL, 3.54% codec energy, 0.9900x FWHT-MXFP4 bypass), H4 (1.78x nom wafer output, 4.28x-6.26x decode/HBM, all Tj legal), and H5 (8/8 SBY + 6/6 EQY)."
+    },
+    "V-5": {
+      "name": "Clean-Room Repro & CAD/Pixel Audit",
+      "status": "PENDING_PASS2",
+      "checks": {
+        "gdsii_hierarchy_and_drc_audit": "PENDING_PASS2",
+        "publication_figures_visual_pixel_audit": "PENDING_PASS2",
+        "clean_room_gate_runner_audit": "PENDING_PASS2"
+      },
+      "evidence": "Awaiting Wave 3 (@eng-viz-cad) GDSII layout & Nature-grade figure generation from artifacts/verif/verified_facts_for_viz.json."
+    }
+  }
+}
