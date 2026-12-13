@@ -39,16 +39,18 @@ import run_opensta  # noqa: E402
 import run_yosys_asap7  # noqa: E402
 
 PKG_TYPES = REPO_ROOT / "rtl/common/pkg_cm1_types.sv"
+PKG_ARITH = REPO_ROOT / "rtl/core/pkg_cm1_arith.sv"
+FP32_PIPE = REPO_ROOT / "rtl/core/cm1_fp32_add_pipe.sv"
 DEFAULT_PARETO_PS = [500.0, 625.0, 667.0, 750.0, 1000.0]
 
-# Canonical 9-module Charter v0.1.0 manifest
+# Canonical 9-module Charter v0.1.0 manifest (includes Wave 2C pkg_cm1_arith + cm1_fp32_add_pipe)
 CHARTER_MODULES: Dict[str, Dict] = {
     "mx_bdpu_lane": {
-        "rtl": [PKG_TYPES, REPO_ROOT / "rtl/core/mx_bdpu_lane.sv"],
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE, REPO_ROOT / "rtl/core/mx_bdpu_lane.sv"],
         "eqy": True,
     },
     "bf16_baseline_lane": {
-        "rtl": [PKG_TYPES, REPO_ROOT / "rtl/core/bf16_baseline_lane.sv"],
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE, REPO_ROOT / "rtl/core/bf16_baseline_lane.sv"],
         "eqy": True,
     },
     "fwht32_unit": {
@@ -64,7 +66,7 @@ CHARTER_MODULES: Dict[str, Dict] = {
         "eqy": True,
     },
     "tt_noc_router": {
-        "rtl": [PKG_TYPES, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
         "eqy": False,
     },
     "noc_baseline_vc_router": {
@@ -78,6 +80,8 @@ CHARTER_MODULES: Dict[str, Dict] = {
     "tile_top": {
         "rtl": [
             PKG_TYPES,
+            PKG_ARITH,
+            FP32_PIPE,
             REPO_ROOT / "rtl/core/mx_bdpu_lane.sv",
             REPO_ROOT / "rtl/core/fwht32_unit.sv",
             REPO_ROOT / "rtl/core/sr_philox.sv",

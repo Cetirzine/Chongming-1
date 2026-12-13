@@ -3,15 +3,15 @@ splitnets off
 
 [gold]
 plugin -i slang
-read_slang -D SYNTHESIS --top cm1_fp32_add /Users/nelsonpence/Documents/芯片设计/rtl/common/pkg_cm1_types.sv /Users/nelsonpence/Documents/芯片设计/rtl/fabric/tt_noc_router.sv
+read_slang -D SYNTHESIS --top cm1_fp32_add /Users/nelsonpence/Documents/芯片设计/rtl/common/pkg_cm1_types.sv /Users/nelsonpence/Documents/芯片设计/rtl/core/pkg_cm1_arith.sv /Users/nelsonpence/Documents/芯片设计/rtl/core/cm1_fp32_add_pipe.sv /Users/nelsonpence/Documents/芯片设计/rtl/fabric/tt_noc_router.sv
 prep -top cm1_fp32_add -flatten
 async2sync
 memory_map
 opt -fast
 
 [gate]
-read_verilog -sv /Users/nelsonpence/Documents/芯片设计/eda/work/suite/cm1_fp32_add/synth/cm1_fp32_add_RVT_SS_667ps_asap7.v
-read_verilog /Users/nelsonpence/Documents/芯片设计/.eda_tools/pdk/asap7_merged/asap7sc7p5t_RVT_behav.v
+read_verilog -sv /Users/nelsonpence/Documents/芯片设计/eda/work/suite/cm1_fp32_add/synth/cm1_fp32_add_LVT_SS_650ps_asap7.v
+read_verilog /Users/nelsonpence/Documents/芯片设计/.eda_tools/pdk/asap7_merged/asap7sc7p5t_LVT_behav.v
 prep -top cm1_fp32_add -flatten
 delete =TAPCELL* =FILLER* =DECAP*
 opt_expr

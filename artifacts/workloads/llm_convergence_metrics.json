@@ -92,10 +92,10 @@
       }
     ],
     "hardware_profile": {
-      "f_op_ghz": 1.5,
-      "tflops_mxfp4": 3145.73,
-      "tflops_mxfp6": 1572.86,
-      "tflops_mxfp8": 1572.86,
+      "f_op_ghz": 1.0282,
+      "tflops_mxfp4": 2156.29,
+      "tflops_mxfp6": 1078.15,
+      "tflops_mxfp8": 1078.15,
       "hbm_stacks": 4,
       "hbm_raw_bw_tbps": 3.84,
       "l2_3d_sram_mb": 512.0,
@@ -348,52 +348,52 @@
   "system_workloads": [
     {
       "workload": "Llama-3 70B Inference (B=1, 4K ctx, MXFP4 + BPD-GR Mode L)",
-      "decode_tok_s": 90.06,
-      "prefill_tok_s": 14986.21,
-      "mfu_pct": 67.78,
-      "tok_s_per_hbm_stack": 22.516,
+      "decode_tok_s": 90.05,
+      "prefill_tok_s": 10297.97,
+      "mfu_pct": 67.95,
+      "tok_s_per_hbm_stack": 22.513,
       "effective_kv_cr": 1.3167,
       "effective_weight_cr": 0.99
     },
     {
       "workload": "Llama-3 70B Inference (B=4, 32K ctx, MXFP4 + BPD-GR Mode P q=1)",
-      "decode_tok_s": 248.06,
-      "prefill_tok_s": 9230.02,
-      "mfu_pct": 52.77,
-      "tok_s_per_hbm_stack": 62.016,
+      "decode_tok_s": 247.99,
+      "prefill_tok_s": 6336.39,
+      "mfu_pct": 52.85,
+      "tok_s_per_hbm_stack": 61.999,
       "effective_kv_cr": 1.3191,
       "effective_weight_cr": 0.99
     },
     {
       "workload": "Llama-3 70B Inference (B=32, 4K ctx, MXFP4 + BPD-GR Mode L)",
-      "decode_tok_s": 1969.24,
-      "prefill_tok_s": 14987.68,
-      "mfu_pct": 67.78,
-      "tok_s_per_hbm_stack": 492.311,
+      "decode_tok_s": 1965.28,
+      "prefill_tok_s": 10298.67,
+      "mfu_pct": 67.95,
+      "tok_s_per_hbm_stack": 491.32,
       "effective_kv_cr": 1.3167,
       "effective_weight_cr": 0.99
     },
     {
       "workload": "Llama-3 70B Training (Hybrid MXFP4-FWD/MXFP6-BWD, 8-pkg)",
       "decode_tok_s": 0.0,
-      "prefill_tok_s": 2828.02,
-      "mfu_pct": 63.95,
-      "tok_s_per_hbm_stack": 707.005,
-      "effective_blended_peak_tflops": 1887.44
+      "prefill_tok_s": 1951.27,
+      "mfu_pct": 64.37,
+      "tok_s_per_hbm_stack": 487.817,
+      "effective_blended_peak_tflops": 1293.78
     },
     {
       "workload": "DeepSeek-V3 671B MoE MLA Decode (B=32, 32K ctx, 8-pkg EP, MXFP4+BPD-GR)",
-      "decode_tok_s": 3121.45,
-      "prefill_tok_s": 25831.63,
-      "mfu_pct": 60.3,
-      "tok_s_per_hbm_stack": 97.545
+      "decode_tok_s": 3120.47,
+      "prefill_tok_s": 18581.31,
+      "mfu_pct": 63.28,
+      "tok_s_per_hbm_stack": 97.515
     },
     {
       "workload": "DeepSeek-V3 671B MoE Training (Hybrid MXFP4/MXFP6, 64-pkg EP+DualPipe)",
       "decode_tok_s": 0.0,
-      "prefill_tok_s": 5519.81,
-      "mfu_pct": 64.42,
-      "tok_s_per_hbm_stack": 1379.952
+      "prefill_tok_s": 3814.1,
+      "mfu_pct": 64.94,
+      "tok_s_per_hbm_stack": 953.525
     }
   ]
 }

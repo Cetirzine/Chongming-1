@@ -14,6 +14,7 @@ from cocotb.triggers import RisingEdge, Timer
 from fabric_golden import (
     SHIFT_N_LOGICAL,
     SHIFT_N_PHYS,
+    shift2_compute_map,
     shift2_remapper_step,
 )
 
@@ -74,24 +75,40 @@ async def test_shift2_remapper_12k(dut):
     cycles = 0
     vectors_tested = len(test_masks)
 
+    # Wave 2C timing contract: status outputs are the REGISTERED config of the current
+    # defect_mask; the datapath of cycle k uses the config captured from cycle k-1
+    # (reset parks the config in the safe/disabled state; the post-reset idle edge with
+    # defect_mask=0 has already captured the mask-0 config before the first vector).
+    prev_dmask: int | None = 0
     for vec_idx, dmask in enumerate(test_masks):
         log_in_valid = rng.getrandbits(SHIFT_N_LOGICAL)
         log_in_data = [rng.getrandbits(W) for _ in range(SHIFT_N_LOGICAL)]
 
+        dm_eff = prev_dmask if prev_dmask is not None else dmask
+
         # On half of legal vectors, feed exact ingress output into egress to check bijection round-trip
-        exp_rok, exp_sel, exp_map, exp_pv, exp_pd, _, _ = shift2_remapper_step(
-            dmask, log_in_valid, log_in_data, 0, [0] * SHIFT_N_PHYS, W
+        pre_rok, _, _, pre_pv, pre_pd, _, _ = shift2_remapper_step(
+            dm_eff, log_in_valid, log_in_data, 0, [0] * SHIFT_N_PHYS, W
         )
-        if exp_rok and (vec_idx % 2 == 0):
-            phys_in_valid = exp_pv
-            phys_in_data = list(exp_pd)
+        if pre_rok and (vec_idx % 2 == 0):
+            phys_in_valid = pre_pv
+            phys_in_data = list(pre_pd)
         else:
             phys_in_valid = rng.getrandbits(SHIFT_N_PHYS)
             phys_in_data = [rng.getrandbits(W) for _ in range(SHIFT_N_PHYS)]
 
-        exp_rok, exp_sel, exp_map, exp_pv, exp_pd, exp_lv, exp_ld = shift2_remapper_step(
-            dmask, log_in_valid, log_in_data, phys_in_valid, phys_in_data, W
-        )
+        # Registered status of the CURRENT mask
+        exp_rok, exp_sel, exp_map, _ = shift2_compute_map(dmask)
+        # Datapath of the PREVIOUS mask's config
+        if prev_dmask is None:
+            exp_pv, exp_pd = 0, [0] * SHIFT_N_PHYS
+            exp_lv, exp_ld = 0, [0] * SHIFT_N_LOGICAL
+            data_rok = False
+        else:
+            data_rok, _, _, exp_pv, exp_pd, exp_lv, exp_ld = shift2_remapper_step(
+                prev_dmask, log_in_valid, log_in_data, phys_in_valid, phys_in_data, W
+            )
+        prev_dmask = dmask
 
         dut.defect_mask.value = dmask
         dut.log_in_valid.value = log_in_valid
@@ -128,7 +145,7 @@ async def test_shift2_remapper_12k(dut):
                 )
 
         # Explicitly verify bijection egress(ingress(x)) == x when fed back
-        if exp_rok and (vec_idx % 2 == 0):
+        if data_rok and pre_rok and (vec_idx % 2 == 0):
             if got_lv != log_in_valid:
                 mismatches += 1
             for i in range(SHIFT_N_LOGICAL):

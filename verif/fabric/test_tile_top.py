@@ -139,6 +139,7 @@ async def test_tile_top_2400_cycles(dut):
     dut.bdpu_sp24_mask.value = 0xFFFFFFFF
     dut.bdpu_acc_clear.value = 0
     dut.bdpu_acc_en.value = 1
+    dut.bdpu_acc_slot.value = 0
 
     dut.codec_enc_in_valid.value = 0
     dut.codec_enc_in_mode.value = CODEC_MODE_LOSSLESS
@@ -179,11 +180,15 @@ async def test_tile_top_2400_cycles(dut):
     sram_comp_rvalid_q = 0
     sram_dma_rdata_q = 0
     sram_dma_rvalid_q = 0
+    # 1-cycle registered SRAM read pipes inside tile_top (breaks fakeram7 clk-to-Q path)
+    sram_comp_rdata_pipe_q = 0
+    sram_dma_rdata_lo_pipe_q = 0
+    sram_dma_rvalid_pipe_q = 0
 
     prng = Xoroshiro64PlusBank()
-    sr_pipe = deque([(0, 0, 0)] * 2)  # 3-cycle latency (append+popleft -> len 2)
+    sr_pipe = deque([(0, 0, 0)] * 5)  # Wave 2C 6-cycle latency (append+popleft -> len 5)
     fwht_pipe = deque([(0, 0)] * 4)   # 5-cycle latency (append+popleft -> len 4)
-    bdpu_acc_shadow = 0
+    bdpu_acc_slots = [0] * 6          # Wave 2C 6 interleaved FP32 master accumulator slots
 
     codec_g = BpdGrCodecGolden()
     enc_pipe = deque([(0, 0, 0, 0, 0, 0, 0)] * 2)  # 3-cycle latency (len 2)
@@ -242,11 +247,17 @@ async def test_tile_top_2400_cycles(dut):
         dut.sram_dma_wdata.value = w256
         paddr = sram_bank_swizzle(a, False)
         sram_mem[0][paddr] = w256
+        sram_comp_rdata_pipe_q = sram_comp_rdata_q
+        sram_dma_rdata_lo_pipe_q = sram_dma_rdata_q & ((1 << 64) - 1)
+        sram_dma_rvalid_pipe_q = sram_dma_rvalid_q
         sram_dma_rdata_q = w256
         sram_dma_rvalid_q = 0
         await RisingEdge(dut.clk)
     dut.sram_dma_en.value = 0
     dut.sram_dma_we.value = 0
+    sram_comp_rdata_pipe_q = sram_comp_rdata_q
+    sram_dma_rdata_lo_pipe_q = sram_dma_rdata_q & ((1 << 64) - 1)
+    sram_dma_rvalid_pipe_q = sram_dma_rvalid_q
     await RisingEdge(dut.clk)
     await Timer(1, unit="ns")
 
@@ -255,14 +266,13 @@ async def test_tile_top_2400_cycles(dut):
     pb_dn_inflight = [0] * NOC_PORTS
     pb_pkt_q = [[] for _ in range(NOC_PORTS)]
 
-    # Wait: track bdpu_acc_out accurately! Note mx_bdpu_lane updates acc_reg at Stage 6
-    # from dot_fp32_s5 when valid_s5 && acc_en_s5. Let's keep a 6-stage delay queue of inputs
-    # to mx_bdpu_lane so acc_reg updates on the exact beat Stage 6 fires!
-    # 6-cycle latency (append+popleft -> len 5)
-    bdpu_in_delay = deque([(0, 0, 0, 127, 127, Cm1Fmt.FMT_MXFP4_E2M1, False, 0xFFFFFFFF, False, True)] * 5)
+    # Wave 2C: mx_bdpu_lane has 17-cycle latency (append+popleft -> len 16) with 6 acc_slots
+    bdpu_in_delay = deque([(0, 0, 0, 127, 127, Cm1Fmt.FMT_MXFP4_E2M1, False, 0xFFFFFFFF, False, True, 0)] * 16)
     bdpu_valid_out_q = 0
     bdpu_dot_out_q = 0
     bdpu_acc_out_q = 0
+    bdpu_slot_out_q = 0
+    prev_dmask = 0
 
     # Current-cycle registered outputs from previous cycle (needed because combinational muxes read them!)
     sr_v_q, sr_sc_q, sr_q_q = 0, 0, 0
@@ -302,12 +312,15 @@ async def test_tile_top_2400_cycles(dut):
                 dmask |= (1 << b)
         s2_lv = rng.getrandbits(SHIFT_N_LOGICAL)
         s2_ld = [rng.getrandbits(64) for _ in range(SHIFT_N_LOGICAL)]
-        rok_t, _, _, pv_t, pd_t, _, _ = shift2_remapper_step(dmask, s2_lv, s2_ld, 0, [0] * SHIFT_N_PHYS, 64)
+        # Wave 2C shift2_remapper: datapath uses registered config from prev_dmask; status outputs reflect dmask
+        rok_t, _, _, pv_t, pd_t, _, _ = shift2_remapper_step(prev_dmask, s2_lv, s2_ld, 0, [0] * SHIFT_N_PHYS, 64)
         s2_pv = pv_t if rok_t else rng.getrandbits(SHIFT_N_PHYS)
         s2_pd = list(pd_t) if rok_t else [rng.getrandbits(64) for _ in range(SHIFT_N_PHYS)]
-        exp_rok, exp_sel, exp_map, exp_s2_pv, exp_s2_pd, exp_s2_lv, exp_s2_ld = shift2_remapper_step(
-            dmask, s2_lv, s2_ld, s2_pv, s2_pd, 64
+        exp_rok, exp_sel, exp_map, _, _, _, _ = shift2_remapper_step(dmask, 0, [0] * SHIFT_N_LOGICAL, 0, [0] * SHIFT_N_PHYS, 64)
+        _, _, _, exp_s2_pv, exp_s2_pd, exp_s2_lv, exp_s2_ld = shift2_remapper_step(
+            prev_dmask, s2_lv, s2_ld, s2_pv, s2_pd, 64
         )
+        prev_dmask = dmask
 
         # ---- P2a: Double-buffered SRAM stimulus ----
         buf_sel = (cyc // 32) & 1
@@ -383,12 +396,13 @@ async def test_tile_top_2400_cycles(dut):
         bdpu_sp24_mask = rng.getrandbits(32) if bdpu_sp24_en else 0xFFFFFFFF
         bdpu_acc_clear = 1 if (cyc % 16 == 0) else 0
         bdpu_acc_en = 1
+        bdpu_acc_slot = cyc % 6
 
         # Effective BDPU inputs seen at cycle cyc
         eff_bdpu_v = sr_v_q if bdpu_src_sr else bdpu_vin_ext
         eff_bdpu_a = sr_q_q if bdpu_src_sr else bdpu_a_ext
         eff_bdpu_sa = sr_sc_q if bdpu_src_sr else bdpu_sa_ext
-        eff_bdpu_b = sram_comp_rdata_q if bdpu_src_sram else bdpu_b_ext
+        eff_bdpu_b = sram_comp_rdata_pipe_q if bdpu_src_sram else bdpu_b_ext
 
         # ---- P3: BPD-GR Codec stimulus ----
         codec_mode = [
@@ -402,8 +416,8 @@ async def test_tile_top_2400_cycles(dut):
         codec_ext_v = 1 if (cyc % 3 != 2) else 0
         codec_ext_d = rng.getrandbits(64)
 
-        eff_enc_v = sram_dma_rvalid_q if codec_src_dma else codec_ext_v
-        eff_enc_d = (sram_dma_rdata_q & ((1 << 64) - 1)) if codec_src_dma else codec_ext_d
+        eff_enc_v = sram_dma_rvalid_pipe_q if codec_src_dma else codec_ext_v
+        eff_enc_d = sram_dma_rdata_lo_pipe_q if codec_src_dma else codec_ext_d
         if eff_enc_v and codec_src_dma:
             codec_dma_beats += 1
 
@@ -503,6 +517,7 @@ async def test_tile_top_2400_cycles(dut):
         dut.bdpu_sp24_mask.value = bdpu_sp24_mask
         dut.bdpu_acc_clear.value = bdpu_acc_clear
         dut.bdpu_acc_en.value = bdpu_acc_en
+        dut.bdpu_acc_slot.value = bdpu_acc_slot
 
         dut.codec_enc_in_valid.value = codec_ext_v
         dut.codec_enc_in_mode.value = codec_mode
@@ -544,18 +559,17 @@ async def test_tile_top_2400_cycles(dut):
         sr_pipe.append((sr_vin, sr_sc_new, sr_q_new))
         next_sr_v, next_sr_sc, next_sr_q = sr_pipe.popleft()
 
-        # MX-BDPU 6-cycle pipe (acc updates when Stage 6 completes!)
+        # MX-BDPU 17-cycle pipe with 6 interleaved FP32 accumulator slots
         bdpu_in_delay.append(
-            (eff_bdpu_v, eff_bdpu_a, eff_bdpu_b, eff_bdpu_sa, bdpu_sb, bdpu_fmt, bool(bdpu_sp24_en), bdpu_sp24_mask, bool(bdpu_acc_clear), bool(bdpu_acc_en))
+            (eff_bdpu_v, eff_bdpu_a, eff_bdpu_b, eff_bdpu_sa, bdpu_sb, bdpu_fmt, bool(bdpu_sp24_en), bdpu_sp24_mask, bool(bdpu_acc_clear), bool(bdpu_acc_en), bdpu_acc_slot)
         )
-        b_v, b_a, b_b, b_sa, b_sb, b_fmt, b_sp, b_msk, b_clr, b_en = bdpu_in_delay.popleft()
+        b_v, b_a, b_b, b_sa, b_sb, b_fmt, b_sp, b_msk, b_clr, b_en, b_slot = bdpu_in_delay.popleft()
         if b_v:
-            exp_dot, next_acc = mx_bdpu_lane_step(bdpu_acc_shadow, b_a, b_b, b_sa, b_sb, b_fmt, b_sp, b_msk, b_clr, b_en)
-            bdpu_acc_shadow = next_acc
-            next_bdpu_v, next_bdpu_dot, next_bdpu_acc = 1, exp_dot, next_acc
+            exp_dot, next_acc = mx_bdpu_lane_step(bdpu_acc_slots[b_slot], b_a, b_b, b_sa, b_sb, b_fmt, b_sp, b_msk, b_clr, b_en)
+            bdpu_acc_slots[b_slot] = next_acc
+            next_bdpu_v, next_bdpu_dot, next_bdpu_acc, next_bdpu_slot = 1, exp_dot, next_acc, b_slot
         else:
-            # When valid_s5==0, dot_out_reg still updates to dot_fp32_s5; check dot/acc when valid_out==1
-            next_bdpu_v, next_bdpu_dot, next_bdpu_acc = 0, 0, bdpu_acc_shadow
+            next_bdpu_v, next_bdpu_dot, next_bdpu_acc, next_bdpu_slot = 0, 0, bdpu_acc_out_q, bdpu_slot_out_q
 
         # BPD-GR enc & dec 3-cycle pipes
         enc_pipe.append(enc_item)
@@ -572,11 +586,16 @@ async def test_tile_top_2400_cycles(dut):
         await RisingEdge(dut.clk)
         await Timer(1, unit="ns")
 
-        # Update registered shadows
+        # Update registered shadows (pipeline regs capture previous-cycle SRAM outputs)
+        sram_comp_rdata_pipe_q = sram_comp_rdata_q
+        sram_dma_rdata_lo_pipe_q = sram_dma_rdata_q & ((1 << 64) - 1)
+        sram_dma_rvalid_pipe_q = sram_dma_rvalid_q
         sram_comp_rdata_q, sram_comp_rvalid_q = next_comp_rdata, next_comp_rvalid
         sram_dma_rdata_q, sram_dma_rvalid_q = next_dma_rdata, next_dma_rvalid
         sr_v_q, sr_sc_q, sr_q_q = next_sr_v, next_sr_sc, next_sr_q
-        bdpu_valid_out_q, bdpu_dot_out_q, bdpu_acc_out_q = next_bdpu_v, next_bdpu_dot, next_bdpu_acc
+        bdpu_valid_out_q, bdpu_dot_out_q, bdpu_acc_out_q, bdpu_slot_out_q = (
+            next_bdpu_v, next_bdpu_dot, next_bdpu_acc, next_bdpu_slot
+        )
         enc_v_q, enc_m_q, enc_er_q, enc_rb_q, enc_bl_q, enc_pbl_q, enc_pkt_q = next_enc
         dec_v_q, dec_m_q, dec_e_q, dec_d_q = next_dec
 
@@ -618,11 +637,15 @@ async def test_tile_top_2400_cycles(dut):
             if mismatches <= 5:
                 dut._log.error(f"cyc={cyc} SR-Philox mismatch")
 
-        # 5. MX-BDPU
+        # 5. MX-BDPU (check dot/acc/slot when valid_out==1; datapath regs unreset when valid_out==0)
         if int(dut.bdpu_valid_out.value) != bdpu_valid_out_q or (
             bdpu_valid_out_q
-            and (int(dut.bdpu_dot_out.value) != bdpu_dot_out_q or int(dut.bdpu_acc_out.value) != bdpu_acc_out_q)
-        ) or (int(dut.bdpu_acc_out.value) != bdpu_acc_out_q):
+            and (
+                int(dut.bdpu_dot_out.value) != bdpu_dot_out_q
+                or int(dut.bdpu_acc_out.value) != bdpu_acc_out_q
+                or int(dut.bdpu_acc_slot_out.value) != bdpu_slot_out_q
+            )
+        ):
             mismatches += 1
             if mismatches <= 5:
                 dut._log.error(

@@ -102,9 +102,11 @@ module tile_top
   input  logic [31:0]                             bdpu_sp24_mask,
   input  logic                                    bdpu_acc_clear,
   input  logic                                    bdpu_acc_en,
+  input  logic [2:0]                              bdpu_acc_slot,      // interleaved FP32 accumulator slot (0..4)
   output logic                                    bdpu_valid_out,
   output logic [31:0]                             bdpu_dot_out,
-  output logic [31:0]                             bdpu_acc_out,
+  output logic [31:0]                             bdpu_acc_out,       // value just written to slot bdpu_acc_slot_out
+  output logic [2:0]                              bdpu_acc_slot_out,
 
   // --------------------------------------------------------------------------
   // Pillar P3: BPD-GR Line-Rate Boundary Codec (64b full-duplex, II=1)
@@ -251,8 +253,25 @@ module tile_top
 
   // ==========================================================================
   // 5. Pillar P2d: Composable MX-BDPU Lane (k=32, 36b CSA, FP32 Master Acc)
-  //    Direct on-tile piping from sr_philox (operand A) & SRAM (operand B)
+  //    Direct on-tile piping from sr_philox (operand A) & registered SRAM (operand B)
+  //    (1-cycle SRAM read output register breaks fakeram7 clk-to-Q -> Stage-0 path)
   // ==========================================================================
+  logic [255:0] sram_comp_rdata_q;
+  logic [63:0]  sram_dma_rdata_lo_q;
+  logic         sram_dma_rvalid_q;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      sram_comp_rdata_q   <= '0;
+      sram_dma_rdata_lo_q <= '0;
+      sram_dma_rvalid_q   <= 1'b0;
+    end else begin
+      sram_comp_rdata_q   <= sram_comp_rdata;
+      sram_dma_rdata_lo_q <= sram_dma_rdata[63:0];
+      sram_dma_rvalid_q   <= sram_dma_rvalid;
+    end
+  end
+
   logic         bdpu_v_mux;
   logic [255:0] bdpu_a_mux;
   logic [255:0] bdpu_b_mux;
@@ -261,7 +280,7 @@ module tile_top
   assign bdpu_v_mux  = bdpu_src_sr   ? sr_valid_out      : bdpu_valid_in;
   assign bdpu_a_mux  = bdpu_src_sr   ? sr_q_out          : bdpu_a_data;
   assign bdpu_sa_mux = bdpu_src_sr   ? sr_scale_e8m0_out : bdpu_scale_a;
-  assign bdpu_b_mux  = bdpu_src_sram ? sram_comp_rdata   : bdpu_b_data;
+  assign bdpu_b_mux  = bdpu_src_sram ? sram_comp_rdata_q : bdpu_b_data;
 
   mx_bdpu_lane u_bdpu (
     .clk       (clk),
@@ -276,9 +295,11 @@ module tile_top
     .sp24_mask (bdpu_sp24_mask),
     .acc_clear (bdpu_acc_clear),
     .acc_en    (bdpu_acc_en),
+    .acc_slot  (bdpu_acc_slot),
     .valid_out (bdpu_valid_out),
     .dot_out   (bdpu_dot_out),
-    .acc_out   (bdpu_acc_out)
+    .acc_out   (bdpu_acc_out),
+    .acc_slot_out (bdpu_acc_slot_out)
   );
 
   // ==========================================================================
@@ -293,8 +314,8 @@ module tile_top
   logic            dec_er_mux;
   logic [72:0]     dec_p_mux;
 
-  assign enc_v_mux       = codec_src_dma  ? sram_dma_rvalid     : codec_enc_in_valid;
-  assign enc_d_mux       = codec_src_dma  ? sram_dma_rdata[63:0]: codec_enc_in_data;
+  assign enc_v_mux       = codec_src_dma  ? sram_dma_rvalid_q   : codec_enc_in_valid;
+  assign enc_d_mux       = codec_src_dma  ? sram_dma_rdata_lo_q : codec_enc_in_data;
   assign enc_out_rdy_mux = codec_loopback ? codec_dec_in_ready  : codec_enc_out_ready;
   assign dec_v_mux       = codec_loopback ? codec_enc_out_valid : codec_dec_in_valid;
   assign dec_m_mux       = codec_loopback ? codec_enc_out_mode  : codec_dec_in_mode;
@@ -339,6 +360,7 @@ module tile_top
   logic [NOC_PORTS-1:0][NOC_PLANE_A_W-1:0] pa_d_mux;
   /* verilator lint_off UNUSEDSIGNAL */
   logic [NOC_PORTS-1:0][2:0]               noc_pb_cred_unused;
+  logic [NOC_PORTS-1:0][2:0]               noc_pb_occ_unused;
   logic [NOC_PORTS-1:0][NOC_PORTS-1:0]     noc_pb_gnt_unused;
   logic [NOC_PORTS-1:0]                    noc_pb_turn_err_unused;
   /* verilator lint_on UNUSEDSIGNAL */
@@ -375,6 +397,7 @@ module tile_top
     .pb_out_flit       (noc_pb_out_flit),
     .pb_credit_in      (noc_pb_credit_in),
     .pb_cred_cnt_dbg   (noc_pb_cred_unused),
+    .pb_occ_dbg        (noc_pb_occ_unused),
     .pb_gnt_matrix_dbg (noc_pb_gnt_unused),
     .pb_turn_err_dbg   (noc_pb_turn_err_unused)
   );

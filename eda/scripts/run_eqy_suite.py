@@ -28,6 +28,8 @@ import run_full_eda  # noqa: E402
 import run_yosys_asap7  # noqa: E402
 
 PKG_TYPES = REPO_ROOT / "rtl/common/pkg_cm1_types.sv"
+PKG_ARITH = REPO_ROOT / "rtl/core/pkg_cm1_arith.sv"
+FP32_PIPE = REPO_ROOT / "rtl/core/cm1_fp32_add_pipe.sv"
 FAKERAM_SV = (
     REPO_ROOT
     / ".eda_tools/repos/OpenROAD-flow-scripts/flow/platforms/asap7/verilog/fakeram7_256x256.sv"
@@ -54,9 +56,18 @@ EQY_TARGETS: List[Dict] = [
         "timeout_sec": 120,
     },
     {
+        "module": "cm1_fp32_add_pipe",
+        "pillar": "P2",
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE],
+        "depth": 6,
+        "group_all": True,
+        "has_fakeram": False,
+        "timeout_sec": 180,
+    },
+    {
         "module": "cm1_bf16_add",
         "pillar": "P4",
-        "rtl": [PKG_TYPES, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
         "depth": 1,
         "group_all": True,
         "has_fakeram": False,
@@ -65,7 +76,7 @@ EQY_TARGETS: List[Dict] = [
     {
         "module": "cm1_fp32_add",
         "pillar": "P4",
-        "rtl": [PKG_TYPES, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
+        "rtl": [PKG_TYPES, PKG_ARITH, FP32_PIPE, REPO_ROOT / "rtl/fabric/tt_noc_router.sv"],
         "depth": 1,
         "group_all": True,
         "has_fakeram": False,

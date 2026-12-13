@@ -80,7 +80,7 @@ splitnets off
 
 [gold]
 plugin -i slang
-{fakeram_gold}read_slang --top {top} {inc_flags} {rtl_str}
+{fakeram_gold}read_slang --unroll-limit 32768 --top {top} {inc_flags} {rtl_str}
 prep -top {top} -flatten
 async2sync
 memory_map

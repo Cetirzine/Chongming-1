@@ -3,13 +3,25 @@
   "simulator": "verilator-5.055+cocotb-2.1.0",
   "tasks": [
     {
+      "module": "cm1_fp32_add_pipe",
+      "vectors_tested": 12000,
+      "seed": 202606,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12009,
+      "pipeline_latency": 6,
+      "status": "PASS",
+      "runtime_sec": 3.25
+    },
+    {
       "module": "mx_bdpu_lane",
       "vectors_tested": 12000,
       "seed": 202601,
       "bit_exact_mismatches": 0,
-      "cycles_simulated": 12015,
+      "cycles_simulated": 12026,
+      "pipeline_latency": 17,
+      "acc_slots": 6,
       "status": "PASS",
-      "runtime_sec": 2.69
+      "runtime_sec": 6.11
     },
     {
       "module": "fwht32_unit",
@@ -18,17 +30,18 @@
       "bit_exact_mismatches": 0,
       "cycles_simulated": 12014,
       "status": "PASS",
-      "runtime_sec": 2.57
+      "runtime_sec": 2.61
     },
     {
       "module": "sr_philox",
       "vectors_tested": 12000,
       "seed": 202603,
       "bit_exact_mismatches": 0,
-      "cycles_simulated": 12013,
+      "cycles_simulated": 12016,
+      "pipeline_latency": 6,
       "sr_midpoint_empirical_p": 0.49631,
       "status": "PASS",
-      "runtime_sec": 2.59
+      "runtime_sec": 2.63
     },
     {
       "module": "sram_bank_wrap",
@@ -37,16 +50,18 @@
       "bit_exact_mismatches": 0,
       "cycles_simulated": 12154,
       "status": "PASS",
-      "runtime_sec": 2.36
+      "runtime_sec": 2.38
     },
     {
       "module": "bf16_baseline_lane",
       "vectors_tested": 12000,
       "seed": 202605,
       "bit_exact_mismatches": 0,
-      "cycles_simulated": 12015,
+      "cycles_simulated": 12045,
+      "pipeline_latency": 36,
+      "acc_slots": 6,
       "status": "PASS",
-      "runtime_sec": 2.76
+      "runtime_sec": 7.99
     }
   ]
 }

@@ -33,6 +33,8 @@ def main() -> int:
 
     sources = [
         ROOT / "rtl/common/pkg_cm1_types.sv",
+        ROOT / "rtl/core/pkg_cm1_arith.sv",
+        ROOT / "rtl/core/cm1_fp32_add_pipe.sv",
         ROOT / "rtl/core/mx_bdpu_lane.sv",
         ROOT / "rtl/core/fwht32_unit.sv",
         ROOT / "rtl/core/sr_philox.sv",

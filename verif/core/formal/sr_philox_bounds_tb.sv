@@ -144,15 +144,15 @@ module sr_philox_bounds_tb
   );
 
   // Track fmt and sign of x1 across 3-cycle pipeline latency
-  cm1_fmt_e fmt_d [0:2];
-  logic     sgn1_d [0:2];
+  cm1_fmt_e fmt_d [0:5];
+  logic     sgn1_d [0:5];
   logic     bypass_d;
   logic [6:0] floor_d;
   logic     exact_d;
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      for (int d = 0; d < 3; d = d + 1) begin
+      for (int d = 0; d < 6; d = d + 1) begin
         fmt_d[d]  <= FMT_MXFP4_E2M1;
         sgn1_d[d] <= 1'b0;
       end
@@ -161,15 +161,15 @@ module sr_philox_bounds_tb
       exact_d  <= 1'b0;
     end else begin
       fmt_d[0]  <= fmt;
-      fmt_d[1]  <= fmt_d[0];
-      fmt_d[2]  <= fmt_d[1];
       sgn1_d[0] <= x1_fp32[31];
-      sgn1_d[1] <= sgn1_d[0];
-      sgn1_d[2] <= sgn1_d[1];
-      // Tap Stage-2 internal grid coordinates of lane 0 right before Stage-3 register
-      bypass_d  <= u_sr.bypass_s2[0];
-      floor_d   <= u_sr.floor_code_s2[0];
-      exact_d   <= (u_sr.frac8_s2[0] == 8'd0) && (!u_sr.sticky_s2[0]);
+      for (int d = 1; d < 6; d = d + 1) begin
+        fmt_d[d]  <= fmt_d[d-1];
+        sgn1_d[d] <= sgn1_d[d-1];
+      end
+      // Tap Stage-C4 grid coordinates of lane 0 right before the output (C5) register
+      bypass_d  <= u_sr.r4_bypass[0];
+      floor_d   <= u_sr.r4_floor[0];
+      exact_d   <= (u_sr.r4_frac8[0] == 8'd0) && (!u_sr.r4_sticky[0]);
     end
   end
 
@@ -182,18 +182,18 @@ module sr_philox_bounds_tb
         q_r1  = q_rtne[7:0];
         q_r2  = q_rtne[15:8];
         q_s1  = q_sr[7:0];
-        m_r1  = mx_mag(q_r1, fmt_d[2]);
-        m_s1  = mx_mag(q_s1, fmt_d[2]);
-        max_m = mx_max_mag(fmt_d[2]);
+        m_r1  = mx_mag(q_r1, fmt_d[5]);
+        m_s1  = mx_mag(q_s1, fmt_d[5]);
+        max_m = mx_max_mag(fmt_d[5]);
 
         // Property 1: RTNE Monotonicity (x1 <= x2 -> rtne(x1) <= rtne(x2))
-        assert (mx_le(q_r1, q_r2, fmt_d[2]));
+        assert (mx_le(q_r1, q_r2, fmt_d[5]));
 
         // Property 2: Finite-Input Safety (no NaN/Inf, sign preserved)
         assert (m_r1 <= max_m);
         assert (m_s1 <= max_m);
-        assert (mx_sign(q_r1, fmt_d[2]) == sgn1_d[2]);
-        assert (mx_sign(q_s1, fmt_d[2]) == sgn1_d[2]);
+        assert (mx_sign(q_r1, fmt_d[5]) == sgn1_d[5]);
+        assert (mx_sign(q_s1, fmt_d[5]) == sgn1_d[5]);
 
         // Property 3: Exact SR Grid-Bracket (floor_grid(x) <= sr(x) <= ceil_grid(x))
         if (!bypass_d) begin

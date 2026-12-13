@@ -20,7 +20,8 @@ from verif.golden.bit_exact_ops import (
 
 NUM_VECTORS = 12000
 SEED = 202605
-PIPE_LATENCY = 6
+PIPE_LATENCY = 36   # BF16_LANE_LATENCY
+ACC_SLOTS = 6
 
 
 def _pack_u16s(vals):
@@ -40,6 +41,7 @@ async def test_bf16_baseline_lane_bit_exact(dut):
     dut.b_data.value = 0
     dut.acc_clear.value = 0
     dut.acc_en.value = 0
+    dut.acc_slot.value = 0
     for _ in range(4):
         await RisingEdge(dut.clk)
     dut.rst_n.value = 1
@@ -79,13 +81,14 @@ async def test_bf16_baseline_lane_bit_exact(dut):
         acc_en = 0 if (idx % 17 == 0) else 1
         vectors.append((_pack_u16s(a_w), _pack_u16s(b_w), acc_clear, acc_en))
 
-    acc_model = FP32_POS_ZERO
+    acc_model = [FP32_POS_ZERO] * ACC_SLOTS
     expected = []
-    for (a_bus, b_bus, acc_clear, acc_en) in vectors:
-        dot_exp, acc_model = bf16_baseline_lane_step(
-            acc_model, a_bus, b_bus, bool(acc_clear), bool(acc_en)
+    for n, (a_bus, b_bus, acc_clear, acc_en) in enumerate(vectors):
+        slot = n % ACC_SLOTS
+        dot_exp, acc_model[slot] = bf16_baseline_lane_step(
+            acc_model[slot], a_bus, b_bus, bool(acc_clear), bool(acc_en)
         )
-        expected.append((dot_exp, acc_model))
+        expected.append((dot_exp, acc_model[slot], slot))
 
     mismatches = 0
     checked = 0
@@ -99,6 +102,7 @@ async def test_bf16_baseline_lane_bit_exact(dut):
             dut.b_data.value = b_bus
             dut.acc_clear.value = acc_clear
             dut.acc_en.value = acc_en
+            dut.acc_slot.value = cyc % ACC_SLOTS
         else:
             dut.valid_in.value = 0
 
@@ -108,8 +112,9 @@ async def test_bf16_baseline_lane_bit_exact(dut):
         if int(dut.valid_out.value) == 1:
             got_dot = int(dut.dot_out.value)
             got_acc = int(dut.acc_out.value)
-            exp_dot, exp_acc = expected[checked]
-            if got_dot != exp_dot or got_acc != exp_acc:
+            got_slot = int(dut.acc_slot_out.value)
+            exp_dot, exp_acc, exp_slot = expected[checked]
+            if got_dot != exp_dot or got_acc != exp_acc or got_slot != exp_slot:
                 mismatches += 1
                 if mismatches <= 5:
                     dut._log.error(
@@ -131,6 +136,8 @@ async def test_bf16_baseline_lane_bit_exact(dut):
                     "seed": SEED,
                     "bit_exact_mismatches": mismatches,
                     "cycles_simulated": total_cycles + 5,
+                    "pipeline_latency": PIPE_LATENCY,
+                    "acc_slots": ACC_SLOTS,
                     "status": "PASS",
                 },
                 indent=2,

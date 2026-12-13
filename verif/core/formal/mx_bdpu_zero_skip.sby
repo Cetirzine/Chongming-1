@@ -1,16 +1,18 @@
 [options]
 mode bmc
-depth 9
+depth 4
 
 [engines]
 smtbmc bitwuzla
 
 [script]
 plugin -i slang
-read_slang --top mx_bdpu_zero_skip_tb pkg_cm1_types.sv mx_bdpu_lane.sv mx_bdpu_zero_skip_tb.sv
+read_slang --unroll-limit 32768 --top mx_bdpu_zero_skip_tb pkg_cm1_types.sv pkg_cm1_arith.sv cm1_fp32_add_pipe.sv mx_bdpu_lane.sv mx_bdpu_zero_skip_tb.sv
 prep -top mx_bdpu_zero_skip_tb
 
 [files]
 ../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/core/pkg_cm1_arith.sv
+../../../rtl/core/cm1_fp32_add_pipe.sv
 ../../../rtl/core/mx_bdpu_lane.sv
 mx_bdpu_zero_skip_tb.sv

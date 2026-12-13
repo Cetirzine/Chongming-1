@@ -233,7 +233,7 @@ def synthesize_one(
     script_lines = [
         f"# Auto-generated Chongming-1 ASAP7 synthesis script for {top} @ {target_ps} ps",
         *macro_cmds,
-        f"read_slang -D SYNTHESIS --top {top} {inc_flags} {rtl_str}".strip(),
+        f"read_slang --unroll-limit 32768 -D SYNTHESIS --top {top} {inc_flags} {rtl_str}".strip(),
         f"hierarchy -check -top {top}",
         f"synth -top {top} -flatten -run :coarse",
         "memory_map",

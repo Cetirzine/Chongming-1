@@ -16,7 +16,7 @@
         "exact bijection egress(ingress(x)) == x with 0 latency skew"
       ],
       "status": "PASS",
-      "runtime_sec": 1.538
+      "runtime_sec": 1.951
     },
     {
       "task_name": "bpd_gr_lossless",
@@ -33,25 +33,37 @@
         "bit-exact differential E8M0 Golomb-Rice round-trip dec_out_exp == in_exp"
       ],
       "status": "PASS",
-      "runtime_sec": 2.349
+      "runtime_sec": 2.23
     },
     {
-      "task_name": "tt_noc_safety",
+      "task_name": "tt_noc_plane_b_safety",
+      "module": "tt_noc_router",
+      "solver": "bitwuzla",
+      "mode": "prove",
+      "depth": 2,
+      "properties_checked": [
+        "mode_dynamic=1 Plane A crossbar mirrors Plane B XY wormhole grants (A3)",
+        "Plane B credit invariant 0 <= cred_p <= 4 & cred + inflight == 4 (B1)",
+        "Plane B arbiter grant mutex $onehot0 per output and per input (B2)",
+        "Plane B XY DOR strict Y->X turn prohibition N->E, N->W, S->E, S->W impossible (B3)",
+        "Plane B global flit conservation & FIFO order/data integrity (B4)"
+      ],
+      "status": "PASS",
+      "runtime_sec": 6.309
+    },
+    {
+      "task_name": "tt_noc_plane_a_ice",
       "module": "tt_noc_router",
       "solver": "bitwuzla",
       "mode": "bmc",
-      "depth": 10,
+      "depth": 12,
       "properties_checked": [
-        "Plane A zero-collision & exact 1-cycle latency for arbitrary GCL",
-        "Plane A inline ICE AllReduce 1-cycle INT32 exactness & validity",
-        "mode_dynamic=1 Plane A crossbar mirrors Plane B XY wormhole grants",
-        "Plane B credit invariant 0 <= cred_p <= 4 & cred + inflight == 4",
-        "Plane B arbiter grant mutex $onehot0 per output and per input",
-        "Plane B XY DOR strict Y->X turn prohibition (N->E, N->W, S->E, S->W impossible)",
-        "Plane B global flit conservation (zero drop, zero duplication)"
+        "Plane A zero-collision & exact 1-cycle latency for arbitrary GCL writes/prefetch (A1)",
+        "Plane A inline ICE fixed ICE_LAT=6 latency, validity & zero-gating across all ops (A2)",
+        "Plane A inline ICE exact INT32 sum & metadata pass-through (A2)"
       ],
       "status": "PASS",
-      "runtime_sec": 179.066
+      "runtime_sec": 18.824
     }
   ]
 }

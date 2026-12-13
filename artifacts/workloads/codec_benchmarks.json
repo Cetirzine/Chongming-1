@@ -1,0 +1,161 @@
+{
+  "schema_version": "0.1.0",
+  "energy_model": {
+    "e_hbm_pj_per_bit": 3.7,
+    "e_codec_enc_dec_pj_per_bit": 0.1308,
+    "codec_to_hbm_energy_ratio_pct": 3.54
+  },
+  "kv_mode_p_eval": {
+    "base_val_ppl": 121.4032,
+    "bf16_mode_p_q1": 0.0002,
+    "bf16_mode_p_q2": 0.0023,
+    "fp8_mode_l": 0.0001,
+    "fp8_mode_p_q1": -0.0231,
+    "fp8_mode_p_q2": -0.0264
+  },
+  "codec_benchmarks": [
+    {
+      "tensor_type": "BF16_activations",
+      "mode": "Mode_L",
+      "tiles_tested": 2048,
+      "raw_bits": 262144,
+      "compressed_bits": 199345,
+      "cr_measured": 1.315,
+      "raw_bypass_rate_pct": 48.36,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": 20.42
+    },
+    {
+      "tensor_type": "SwiGLU_sparse_activations",
+      "mode": "Mode_L",
+      "tiles_tested": 2048,
+      "raw_bits": 133120,
+      "compressed_bits": 116052,
+      "cr_measured": 1.1471,
+      "raw_bypass_rate_pct": 10.74,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": 9.285
+    },
+    {
+      "tensor_type": "SwiGLU_sparse_activations",
+      "mode": "Mode_SPARSE_24",
+      "tiles_tested": 1024,
+      "raw_bits": 73728,
+      "compressed_bits": 52334,
+      "cr_measured": 1.4088,
+      "raw_bypass_rate_pct": 0.0,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": 25.481
+    },
+    {
+      "tensor_type": "BF16_KV_cache",
+      "mode": "Mode_L",
+      "tiles_tested": 2048,
+      "raw_bits": 262144,
+      "compressed_bits": 199092,
+      "cr_measured": 1.3167,
+      "raw_bypass_rate_pct": 48.73,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": 20.516
+    },
+    {
+      "tensor_type": "BF16_KV_cache",
+      "mode": "Mode_P_q1",
+      "tiles_tested": 2048,
+      "raw_bits": 262144,
+      "compressed_bits": 198732,
+      "cr_measured": 1.3191,
+      "raw_bypass_rate_pct": 0.0,
+      "max_abs_err": 0.03125,
+      "theoretical_linf_bound": 0.0625,
+      "ppl_delta_pct": 0.0002,
+      "net_hbm_energy_saved_pct": 20.654
+    },
+    {
+      "tensor_type": "BF16_KV_cache",
+      "mode": "Mode_P_q2",
+      "tiles_tested": 2048,
+      "raw_bits": 262144,
+      "compressed_bits": 182412,
+      "cr_measured": 1.4371,
+      "raw_bypass_rate_pct": 0.0,
+      "max_abs_err": 0.09375,
+      "theoretical_linf_bound": 0.125,
+      "ppl_delta_pct": 0.0023,
+      "net_hbm_energy_saved_pct": 26.879
+    },
+    {
+      "tensor_type": "FP8_KV_cache",
+      "mode": "Mode_L",
+      "tiles_tested": 2048,
+      "raw_bits": 133120,
+      "compressed_bits": 130130,
+      "cr_measured": 1.023,
+      "raw_bypass_rate_pct": 33.35,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0001,
+      "net_hbm_energy_saved_pct": -1.29
+    },
+    {
+      "tensor_type": "FP8_KV_cache",
+      "mode": "Mode_P_q1",
+      "tiles_tested": 2048,
+      "raw_bits": 133120,
+      "compressed_bits": 118730,
+      "cr_measured": 1.1212,
+      "raw_bypass_rate_pct": 0.0,
+      "max_abs_err": 0.0625,
+      "theoretical_linf_bound": 0.125,
+      "ppl_delta_pct": -0.0231,
+      "net_hbm_energy_saved_pct": 7.274
+    },
+    {
+      "tensor_type": "FP8_KV_cache",
+      "mode": "Mode_P_q2",
+      "tiles_tested": 2048,
+      "raw_bits": 133120,
+      "compressed_bits": 102402,
+      "cr_measured": 1.3,
+      "raw_bypass_rate_pct": 0.0,
+      "max_abs_err": 0.1875,
+      "theoretical_linf_bound": 0.25,
+      "ppl_delta_pct": -0.0264,
+      "net_hbm_energy_saved_pct": 19.539
+    },
+    {
+      "tensor_type": "FP32_AdamW_optimizer_states",
+      "mode": "Mode_L",
+      "tiles_tested": 2048,
+      "raw_bits": 133120,
+      "compressed_bits": 96171,
+      "cr_measured": 1.3842,
+      "raw_bypass_rate_pct": 19.63,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": 24.22
+    },
+    {
+      "tensor_type": "FWHT_MXFP4_rotated_weights",
+      "mode": "Mode_L_AutoBypass_Proof",
+      "tiles_tested": 1024,
+      "raw_bits": 73728,
+      "compressed_bits": 74474,
+      "cr_measured": 0.99,
+      "raw_bypass_rate_pct": 95.41,
+      "max_abs_err": 0.0,
+      "theoretical_linf_bound": 0.0,
+      "ppl_delta_pct": 0.0,
+      "net_hbm_energy_saved_pct": -4.548
+    }
+  ]
+}

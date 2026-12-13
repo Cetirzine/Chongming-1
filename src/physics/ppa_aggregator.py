@@ -109,6 +109,18 @@ def _extract_module_metrics(
             "tt_leak_mw": float(pwr["tt_leakage_mw"]),
             "ss_leak_mw": float(pwr["ss_leakage_mw"]),
         }
+    for opt_name in ("bf16_baseline_lane", "noc_baseline_vc_router"):
+        if opt_name in eda_mods:
+            m = eda_mods[opt_name]
+            t_clk_ps = float(m["target_clock_ps"])
+            pwr = m["power_vcd_mw"]
+            mods[opt_name] = {
+                "placed_area_um2": float(m["area_um2"]["placed_util_0p65"]),
+                "dyn_mw_at_ref_f": float(pwr["tt_internal_mw"]) + float(pwr["tt_switching_mw"]),
+                "ref_f_ghz": 1000.0 / t_clk_ps,
+                "tt_leak_mw": float(pwr["tt_leakage_mw"]),
+                "ss_leak_mw": float(pwr["ss_leakage_mw"]),
+            }
 
     # Sign-off operating frequency from tile_top (fallback to min across critical core modules)
     if "tile_top" in eda_mods:
@@ -344,7 +356,17 @@ def evaluate_chongming_config(
     # Base-BOTTOM die area conservation (280.0 mm^2 at N=4 14nm nominal)
     sram_mb_per_die = float(base_spec["sram_mb_total"]) / n_chiplets
     base_sram_mm2 = sram_mb_per_die / float(base_corner["sram_macro_density_mb_mm2"])
-    noc_mult = 1.0 if enable_tt_noc else float(base_spec["noc_baseline_vc_area_multiplier"])
+    if (
+        not enable_tt_noc
+        and mode == "post_eda_sealed"
+        and "noc_baseline_vc_router" in mods
+    ):
+        noc_mult = (
+            mods["noc_baseline_vc_router"]["placed_area_um2"]
+            / mods["tt_noc_router"]["placed_area_um2"]
+        )
+    else:
+        noc_mult = 1.0 if enable_tt_noc else float(base_spec["noc_baseline_vc_area_multiplier"])
     bpd_frac = 1.0 if enable_bpd_gr else 0.85
     if mode == "post_eda_sealed":
         # Derive Base-Die NoC + BPD-GR silicon area directly from OpenSTA 7nm -> 14nm scaling

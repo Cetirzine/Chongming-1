@@ -10,8 +10,8 @@ memory_map
 opt -fast
 
 [gate]
-read_verilog -sv /Users/nelsonpence/Documents/芯片设计/eda/work/suite/shift2_remapper/synth/shift2_remapper_RVT_SS_667ps_asap7.v
-read_verilog /Users/nelsonpence/Documents/芯片设计/.eda_tools/pdk/asap7_merged/asap7sc7p5t_RVT_behav.v
+read_verilog -sv /Users/nelsonpence/Documents/芯片设计/eda/work/suite/shift2_remapper/synth/shift2_remapper_LVT_SS_650ps_asap7.v
+read_verilog /Users/nelsonpence/Documents/芯片设计/.eda_tools/pdk/asap7_merged/asap7sc7p5t_LVT_behav.v
 prep -top shift2_remapper -flatten
 delete =TAPCELL* =FILLER* =DECAP*
 opt_expr

@@ -18,12 +18,18 @@ os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
 PKG_SV = REPO_ROOT / "rtl" / "common" / "pkg_cm1_types.sv"
+ARITH_SV = REPO_ROOT / "rtl" / "core" / "pkg_cm1_arith.sv"
+ADD_SV = REPO_ROOT / "rtl" / "core" / "cm1_fp32_add_pipe.sv"
+EXTRA_SRCS = {m: [ARITH_SV] for m in ("cm1_fp32_add_pipe", "mx_bdpu_lane", "bf16_baseline_lane", "sr_philox")}
+EXTRA_SRCS["mx_bdpu_lane"].append(ADD_SV)
+EXTRA_SRCS["bf16_baseline_lane"].append(ADD_SV)
 SIM_BUILD_ROOT = REPO_ROOT / "verif" / "core" / "sim_build"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts" / "verif" / "core"
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 SIM_BUILD_ROOT.mkdir(parents=True, exist_ok=True)
 
 MODULES = [
+    ("cm1_fp32_add_pipe", "test_cm1_fp32_add_pipe"),
     ("mx_bdpu_lane", "test_mx_bdpu_lane"),
     ("fwht32_unit", "test_fwht32_unit"),
     ("sr_philox", "test_sr_philox"),
@@ -47,7 +53,7 @@ def run_one(mod_name: str, test_mod: str) -> dict:
     os.environ["MAKEFLAGS"] = f"VERILATOR_ROOT={rel_vroot}"
     runner = get_runner("verilator")
     runner.build(
-        sources=[PKG_SV, REPO_ROOT / "rtl" / "core" / f"{mod_name}.sv"],
+        sources=[PKG_SV, *EXTRA_SRCS.get(mod_name, []), REPO_ROOT / "rtl" / "core" / f"{mod_name}.sv"],
         hdl_toplevel=mod_name,
         build_dir=build_dir,
         build_args=[

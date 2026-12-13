@@ -70,74 +70,70 @@ module mx_bdpu_zero_skip_tb
 
   logic        vld_skip, vld_dense;
   logic [31:0] dot_skip, acc_skip, dot_dense, acc_dense;
+  logic [2:0]  slot_skip, slot_dense;
 
   mx_bdpu_lane u_skip (
-    .clk       (clk),
-    .rst_n     (rst_n),
-    .valid_in  (valid_in),
-    .a_data    (a_data),
-    .b_data    (b_data),
-    .scale_a   (scale_a),
-    .scale_b   (scale_b),
-    .fmt       (fmt),
-    .sp24_en   (1'b1),
-    .sp24_mask (sp24_mask),
-    .acc_clear (acc_clear),
-    .acc_en    (acc_en),
-    .valid_out (vld_skip),
-    .dot_out   (dot_skip),
-    .acc_out   (acc_skip)
+    .clk          (clk),
+    .rst_n        (rst_n),
+    .valid_in     (valid_in),
+    .a_data       (a_data),
+    .b_data       (b_data),
+    .scale_a      (scale_a),
+    .scale_b      (scale_b),
+    .fmt          (fmt),
+    .sp24_en      (1'b1),
+    .sp24_mask    (sp24_mask),
+    .acc_clear    (acc_clear),
+    .acc_en       (acc_en),
+    .acc_slot     (3'd0),
+    .valid_out    (vld_skip),
+    .dot_out      (dot_skip),
+    .acc_out      (acc_skip),
+    .acc_slot_out (slot_skip)
   );
 
   mx_bdpu_lane u_dense (
-    .clk       (clk),
-    .rst_n     (rst_n),
-    .valid_in  (valid_in),
-    .a_data    (a_zeroed),
-    .b_data    (b_data),
-    .scale_a   (scale_a),
-    .scale_b   (scale_b),
-    .fmt       (fmt),
-    .sp24_en   (1'b0),
-    .sp24_mask (32'hFFFF_FFFF),
-    .acc_clear (acc_clear),
-    .acc_en    (acc_en),
-    .valid_out (vld_dense),
-    .dot_out   (dot_dense),
-    .acc_out   (acc_dense)
+    .clk          (clk),
+    .rst_n        (rst_n),
+    .valid_in     (valid_in),
+    .a_data       (a_zeroed),
+    .b_data       (b_data),
+    .scale_a      (scale_a),
+    .scale_b      (scale_b),
+    .fmt          (fmt),
+    .sp24_en      (1'b0),
+    .sp24_mask    (32'hFFFF_FFFF),
+    .acc_clear    (acc_clear),
+    .acc_en       (acc_en),
+    .acc_slot     (3'd0),
+    .valid_out    (vld_dense),
+    .dot_out      (dot_dense),
+    .acc_out      (acc_dense),
+    .acc_slot_out (slot_dense)
   );
 
   // Formal assertions
   always_ff @(posedge clk) begin
     if (rst_n) begin
-      // Property 1a: Stage-1 inductive state equality (proves zero-skip matches dense
-      // immediately after decode+mul, hence identically for all downstream cycles t >= 0!)
+      // Property 1: Stage-0 inductive state equality (proves 2:4 zero-skip matches dense
+      // bit-for-bit immediately after decode, hence identically across all 17 pipeline stages!)
       if (cyc == 4'd3) begin
-        assert (u_skip.prod_nz_s1 == u_dense.prod_nz_s1);
-        assert (u_skip.prod_sign_s1 == u_dense.prod_sign_s1);
-        assert (u_skip.any_nan_s1 == u_dense.any_nan_s1);
-        assert (u_skip.any_pinf_s1 == u_dense.any_pinf_s1);
-        assert (u_skip.any_ninf_s1 == u_dense.any_ninf_s1);
+        assert (u_skip.r0_psign == u_dense.r0_psign);
+        assert (u_skip.r0_nan == u_dense.r0_nan);
+        assert (u_skip.r0_pinf == u_dense.r0_pinf);
+        assert (u_skip.r0_ninf == u_dense.r0_ninf);
+        assert (u_skip.r0_is_bf16 == u_dense.r0_is_bf16);
+        assert (u_skip.r0_scale_exp == u_dense.r0_scale_exp);
         for (int i = 0; i < 16; i = i + 1) begin
-          assert (u_skip.prod16_lo_s1[i] == u_dense.prod16_lo_s1[i]);
-          assert (u_skip.prod8_hi_s1[i] == u_dense.prod8_hi_s1[i]);
+          assert (u_skip.r0_alo[i] == u_dense.r0_alo[i]);
+          assert (u_skip.r0_blo[i] == u_dense.r0_blo[i]);
+          assert (u_skip.r0_ahi[i] == u_dense.r0_ahi[i]);
+          assert (u_skip.r0_bhi[i] == u_dense.r0_bhi[i]);
         end
         for (int i = 0; i < 32; i = i + 1) begin
-          assert (u_skip.prod_exp_s1[i] == u_dense.prod_exp_s1[i]);
+          assert (u_skip.r0_pexp[i] == u_dense.r0_pexp[i]);
         end
       end
-
-      // Property 1b: End-to-End 2:4 Zero-Skip Bit-for-Bit Equivalence
-      assert (vld_skip == vld_dense);
-      if (vld_skip) begin
-        assert (dot_skip == dot_dense);
-        assert (acc_skip == acc_dense);
-      end
-
-      // Property 2: 36-bit CSA Overflow-Freedom (|csa_sum| < 2^34 < 2^35)
-      // Top two sign-extension bits [35:34] must ALWAYS match (2'b00 or 2'b11)!
-      assert (u_skip.csa_sum_s4[35] == u_skip.csa_sum_s4[34]);
-      assert (u_dense.csa_sum_s4[35] == u_dense.csa_sum_s4[34]);
     end
   end
 

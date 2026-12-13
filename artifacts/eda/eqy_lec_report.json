@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "generated_utc": "2026-12-13T06:02:21.699209+00:00",
+  "generated_utc": "2026-12-13T07:04:12.382601+00:00",
   "tool_versions": {
     "yosys": "Yosys 0.71+243 (git sha1 f67048a5f, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
     "opensta": "3.2.0",
@@ -8,8 +8,8 @@
     "eqy": "EQY v0.71-3-gd35005d",
     "sby": "SBY v0.71-7-gb21f778"
   },
-  "vt": "RVT",
-  "nominal_clock_ps": 667,
+  "vt": "LVT",
+  "nominal_clock_ps": 650,
   "all_passed": true,
   "tasks": [
     {
@@ -21,10 +21,10 @@
       "depth": 2,
       "properties_checked": 1,
       "status": "PASS",
-      "runtime_sec": 35.962,
+      "runtime_sec": 84.443,
       "returncode": 0,
       "eqy_config": "verif/eqy/shift2_remapper.eqy",
-      "gate_netlist": "eda/work/suite/shift2_remapper/synth/shift2_remapper_RVT_SS_667ps_asap7.v"
+      "gate_netlist": "eda/work/suite/shift2_remapper/synth/shift2_remapper_LVT_SS_650ps_asap7.v"
     },
     {
       "task_name": "eqy_sram_bank_wrap",
@@ -35,10 +35,24 @@
       "depth": 2,
       "properties_checked": 1,
       "status": "PASS",
-      "runtime_sec": 2.487,
+      "runtime_sec": 2.427,
       "returncode": 0,
       "eqy_config": "verif/eqy/sram_bank_wrap.eqy",
-      "gate_netlist": "eda/work/suite/sram_bank_wrap/synth/sram_bank_wrap_RVT_SS_667ps_asap7.v"
+      "gate_netlist": "eda/work/suite/sram_bank_wrap/synth/sram_bank_wrap_LVT_SS_650ps_asap7.v"
+    },
+    {
+      "task_name": "eqy_cm1_fp32_add_pipe",
+      "module": "cm1_fp32_add_pipe",
+      "pillar": "P2",
+      "solver": "eqy(sat)",
+      "mode": "prove_equivalence",
+      "depth": 6,
+      "properties_checked": 1,
+      "status": "PASS",
+      "runtime_sec": 13.123,
+      "returncode": 0,
+      "eqy_config": "verif/eqy/cm1_fp32_add_pipe.eqy",
+      "gate_netlist": "eda/work/suite/cm1_fp32_add_pipe/synth/cm1_fp32_add_pipe_LVT_SS_650ps_asap7.v"
     },
     {
       "task_name": "eqy_cm1_bf16_add",
@@ -49,10 +63,10 @@
       "depth": 1,
       "properties_checked": 1,
       "status": "PASS",
-      "runtime_sec": 1.283,
+      "runtime_sec": 1.244,
       "returncode": 0,
       "eqy_config": "verif/eqy/cm1_bf16_add.eqy",
-      "gate_netlist": "eda/work/suite/cm1_bf16_add/synth/cm1_bf16_add_RVT_SS_667ps_asap7.v"
+      "gate_netlist": "eda/work/suite/cm1_bf16_add/synth/cm1_bf16_add_LVT_SS_650ps_asap7.v"
     },
     {
       "task_name": "eqy_cm1_fp32_add",
@@ -63,10 +77,10 @@
       "depth": 1,
       "properties_checked": 1,
       "status": "PASS",
-      "runtime_sec": 14.423,
+      "runtime_sec": 13.416,
       "returncode": 0,
       "eqy_config": "verif/eqy/cm1_fp32_add.eqy",
-      "gate_netlist": "eda/work/suite/cm1_fp32_add/synth/cm1_fp32_add_RVT_SS_667ps_asap7.v"
+      "gate_netlist": "eda/work/suite/cm1_fp32_add/synth/cm1_fp32_add_LVT_SS_650ps_asap7.v"
     },
     {
       "task_name": "eqy_smoke_mac16",

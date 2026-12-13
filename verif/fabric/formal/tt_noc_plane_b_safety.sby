@@ -1,0 +1,18 @@
+[options]
+mode prove
+depth 2
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+read_slang --std 1800-2017 -G MODE_PLANE_B_ONLY=1 --top tt_noc_safety_fv pkg_cm1_types.sv tt_noc_router.sv tt_noc_safety_fv.sv
+prep -flatten -top tt_noc_safety_fv
+memory_map
+opt -fast
+
+[files]
+../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/fabric/tt_noc_router.sv
+tt_noc_safety_fv.sv

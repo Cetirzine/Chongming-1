@@ -20,6 +20,7 @@ NOC_PLANE_B_W = 16
 NOC_FLIT_W    = 64
 NOC_GCL_DEPTH = 64
 NOC_PB_FIFO_D = 4
+ICE_LAT       = 6   # cycles from GCL slot to ICE result on the destination port (Wave 2C)
 
 ICE_OP_PASS      = 0
 ICE_OP_ADD_BF16  = 1
@@ -460,7 +461,16 @@ class TtNocRouterGolden:
     pb_out_flit: List[int] = field(default_factory=lambda: [0] * NOC_PORTS)
     pb_credit_out: int = 0
 
+    # Wave 2C: fixed-latency inline-ICE pipeline S0..S4 = (launch, valid, result48, dst_port)
+    ice_pipe: List[Tuple[bool, bool, int, int]] = field(
+        default_factory=lambda: [(False, False, 0, 0)] * ICE_LAT
+    )
+    # Wave 2C: registered Plane-B grants (any, src) of the previous cycle -> dynamic Plane A mirror
+    gnt_q: List[Tuple[bool, int]] = field(default_factory=lambda: [(False, 0)] * NOC_PORTS)
+
     def reset(self) -> None:
+        self.ice_pipe = [(False, False, 0, 0)] * ICE_LAT
+        self.gnt_q = [(False, 0)] * NOC_PORTS
         self.gcl_mem = [0] * NOC_GCL_DEPTH
         self.slot_cnt = 0
         self.pb_fifo = [[] for _ in range(NOC_PORTS)]
@@ -535,23 +545,29 @@ class TtNocRouterGolden:
         else:
             ice_res = op_a
         ice_val = bool(((pa_in_valid >> 0) & 1) and ((pa_in_valid >> ice_remote_port) & 1))
+        ice_launch = (ice_op != ICE_OP_PASS) and (not mode_dynamic)
+        ice_out = self.ice_pipe[ICE_LAT - 1]  # entry launched ICE_LAT cycles ago (S5 regs)
 
         pa_next_valid = 0
         pa_next_data = [0] * NOC_PORTS
         for o in range(NOC_PORTS):
             if mode_dynamic:
-                if pb_out_gnt_any[o]:
+                # payload word follows the Plane-B grant by one cycle (registered grant)
+                if self.gnt_q[o][0]:
                     pa_next_valid |= (1 << o)
-                    pa_next_data[o] = pa_in_data[pb_out_gnt_src[o]] & ((1 << 48) - 1)
-            elif (ice_op != ICE_OP_PASS) and (o == ice_dst_port):
-                if ice_val:
+                    pa_next_data[o] = pa_in_data[self.gnt_q[o][1]] & ((1 << 48) - 1)
+            elif ice_out[0] and ice_out[3] == o:
+                if ice_out[1]:
                     pa_next_valid |= (1 << o)
-                    pa_next_data[o] = ice_res
+                    pa_next_data[o] = ice_out[2]
             else:
                 gcl_src = decode_non_self(o, (gcl_cur >> (o * 2)) & 0x3)
                 if (pa_in_valid >> gcl_src) & 1:
                     pa_next_valid |= (1 << o)
                     pa_next_data[o] = pa_in_data[gcl_src] & ((1 << 48) - 1)
+
+        self.ice_pipe = [(ice_launch, ice_val, ice_res, ice_dst_port)] + self.ice_pipe[:-1]
+        self.gnt_q = [(pb_out_gnt_any[o], pb_out_gnt_src[o]) for o in range(NOC_PORTS)]
 
         # --- Sequential updates ---
         # Snapshot FIFO heads before mutating

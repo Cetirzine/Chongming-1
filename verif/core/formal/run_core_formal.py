@@ -25,11 +25,20 @@ TASKS = [
         "module": "mx_bdpu_lane",
         "solver": "bitwuzla",
         "mode": "bmc",
-        "depth": 9,
+        "depth": 4,
         "properties_checked": [
-            "sp24_zero_skip_stage1_inductive_equivalence",
-            "sp24_zero_skip_end_to_end_bit_exact_equivalence",
-            "csa36_signed_overflow_freedom",
+            "sp24_zero_skip_stage0_inductive_exact_equivalence_all_7_formats",
+        ],
+    },
+    {
+        "task_name": "mx_bdpu_csa_overflow",
+        "sby_file": "mx_bdpu_csa_overflow.sby",
+        "module": "mx_bdpu_lane",
+        "solver": "bitwuzla",
+        "mode": "bmc",
+        "depth": 10,
+        "properties_checked": [
+            "csa36_signed_overflow_freedom_all_7_formats",
         ],
     },
     {

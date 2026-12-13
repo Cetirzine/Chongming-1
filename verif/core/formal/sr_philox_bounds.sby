@@ -1,6 +1,6 @@
 [options]
 mode bmc
-depth 8
+depth 10
 
 [engines]
 smtbmc bitwuzla

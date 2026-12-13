@@ -1,21 +1,41 @@
 // ============================================================================
 // Chongming-1 (CM1-DUV) — Canonical k=32 Composable MX-BDPU Lane
-// Charter v0.1.0 | IEEE 1800-2017 | Synthesizable for ASAP7 7nm @ 1.5 GHz
+// Charter v0.1.0 | IEEE 1800-2017 | Wave 2C timing-closure pipeline (II=1)
 //
-// Features:
-//   - Composable sub-word multipliers (16x [4x 4bx4b] quads):
-//       * FMT_BF16:       16 x 8bx8b composed products (0.5x MXFP8)
-//       * FMT_MXFP8/6/4/W4A8: 32 x 4bx4b independent products (m01/m10 gated)
-//   - 2:4 structured sparsity zero-skip gating (sp24_en & ~sp24_mask[i])
-//   - 36-bit signed max-exponent-aligned CSA reduction tree:
-//       1b sign + 6b carry/int guard + 29b aligned mantissa below e_max
-//       (100% exact for MXFP4/MXFP6; +5 guard bits over FP32 for MXFP8/BF16;
-//        provably overflow-free: |sum| < 2^34 < 2^35)
-//   - Shared E8M0 scale combine (scale_a + scale_b - 254 + e_max)
-//   - Pipelined 6-stage (II=1) datapath with IEEE-754 FP32 master accumulator
+// Functionality (unchanged, bit-exact to verif/golden/bit_exact_ops.py):
+//   * FMT_MXFP4_E2M1 / MXFP6_E3M2 / MXFP6_E2M3 / MXFP8_E4M3 / MXFP8_E5M2 /
+//     W4A8 (32 products) and FMT_BF16 (16 products, 8b x 8b significands)
+//   * 2:4 structured zero-skip gating (sp24_en & sp24_mask)
+//   * 36-bit signed max-exponent-aligned CSA reduction
+//     (1 sign + 6 carry/int guard + 29 aligned mantissa bits; |sum| < 2^34)
+//   * shared E8M0 scale combine (scale_a + scale_b - 254 + e_max)
+//   * IEEE-754 FP32 master accumulation (RTNE)
+//
+// Pipeline (all multiplier/adder/compare/LZC networks are explicit log-depth
+// structures from pkg_cm1_arith; <= ~13 gate levels per stage):
+//   M0  decode + 2:4 gate + exponent add + special flags
+//   M1  partial-product CSA (8x8 lo / 4x4 hi) + max-exp radix-4 (32->8) + sign popcount
+//   M2  product CPA + BF16/MX alignment + max-exp radix-4 (8->2)
+//   M3  e_max (2->1)
+//   M4  delta = e_max - p_i, saturate, exponent base for the final normaliser
+//   M5  barrel align + one's-complement + CSA levels 1,2
+//   M6  CSA levels 3..8 (-> 2 vectors)
+//   M7  dual 36b Kogge-Stone CPA (S and S-1 => |S| without a negate chain)
+//   M8  LZC + normalise + exponent / subnormal-shift arithmetic
+//   M9  regime select + subnormal right-shift + g/rs
+//   M10 RTNE round + pack + special override  -> dot (FP32)
+//   A1..A6 6-stage FP32 adder (cm1_fp32_add_pipe) into the accumulator bank.
+//
+// ACCUMULATOR CONTRACT: the FP32 master accumulator is a bank of ACC_SLOTS = 6
+// independent registers addressed by `acc_slot` (0..5).  A beat that reads slot
+// s must be issued >= 6 cycles after the previous beat that wrote slot s
+// (round-robin slot = beat mod 6 is always legal at II = 1).  `acc_out` and
+// `acc_slot_out` report the freshly written value and its slot.
+// Latency valid_in -> valid_out: MX_LANE_LATENCY = 17 cycles.
 // ============================================================================
 module mx_bdpu_lane
   import pkg_cm1_types::*;
+  import pkg_cm1_arith::*;
 (
   input  logic         clk,
   input  logic         rst_n,
@@ -29,18 +49,30 @@ module mx_bdpu_lane
   input  logic [31:0]  sp24_mask,
   input  logic         acc_clear,
   input  logic         acc_en,
+  input  logic [2:0]   acc_slot,
   output logic         valid_out,
   output logic [31:0]  dot_out,
-  output logic [31:0]  acc_out
+  output logic [31:0]  acc_out,
+  output logic [2:0]   acc_slot_out
 );
+  // verilator lint_off UNUSEDSIGNAL
+  // (KW=40-bit padded arithmetic: upper bits are intentionally unused and pruned by synthesis)
 
   localparam logic [31:0] FP32_QNAN     = 32'h7FC0_0000;
   localparam logic [31:0] FP32_POS_INF  = 32'h7F80_0000;
   localparam logic [31:0] FP32_NEG_INF  = 32'hFF80_0000;
   localparam logic [31:0] FP32_POS_ZERO = 32'h0000_0000;
+  localparam int ACC_SLOTS = 6;
+
+  typedef struct packed {
+    logic       valid;
+    logic       clr;
+    logic       en;
+    logic [2:0] slot;
+  } ctl_t;
 
   // --------------------------------------------------------------------------
-  // Helper: 3:2 Carry-Save Adder (36-bit)
+  // Helpers
   // --------------------------------------------------------------------------
   function automatic void csa36(
     input  logic [35:0] a,
@@ -53,9 +85,34 @@ module mx_bdpu_lane
     cry_o = {((a[34:0] & b[34:0]) | (b[34:0] & c[34:0]) | (a[34:0] & c[34:0])), 1'b0};
   endfunction
 
-  // --------------------------------------------------------------------------
-  // Helper: Decode OCP MX element (MXFP4/6/8) -> Q1.3 sig4 + signed exp_unb
-  // --------------------------------------------------------------------------
+  // radix-4 signed 10-bit maximum: 6 parallel compares + one-hot AND-OR select
+  function automatic logic signed [9:0] smax4(
+    input logic signed [9:0] p0,
+    input logic signed [9:0] p1,
+    input logic signed [9:0] p2,
+    input logic signed [9:0] p3
+  );
+    logic g01, g02, g03, g12, g13, g23, w0, w1, w2, w3;
+    g01 = ge_s10(p0, p1);
+    g02 = ge_s10(p0, p2);
+    g03 = ge_s10(p0, p3);
+    g12 = ge_s10(p1, p2);
+    g13 = ge_s10(p1, p3);
+    g23 = ge_s10(p2, p3);
+    w0  = g01 & g02 & g03;
+    w1  = ~g01 & g12 & g13;
+    w2  = ~g02 & ~g12 & g23;
+    w3  = ~g03 & ~g13 & ~g23;
+    return ({10{w0}} & p0) | ({10{w1}} & p1) | ({10{w2}} & p2) | ({10{w3}} & p3);
+  endfunction
+
+  function automatic logic signed [9:0] smax2(
+    input logic signed [9:0] x,
+    input logic signed [9:0] y
+  );
+    return ge_s10(x, y) ? x : y;
+  endfunction
+
   function automatic void decode_mx_elem(
     input  logic [7:0] raw,
     input  cm1_fmt_e   efmt,
@@ -156,153 +213,17 @@ module mx_bdpu_lane
     endcase
   endfunction
 
-  // --------------------------------------------------------------------------
-  // Helper: IEEE-754 Single-Precision FP32 Adder (Bit-Exact RTNE + Subnormals)
-  // --------------------------------------------------------------------------
-  function automatic logic [31:0] fp32_add_func(
-    input logic [31:0] a,
-    input logic [31:0] b
-  );
-    logic        sa, sb, a_nan, b_nan, a_inf, b_inf;
-    logic [7:0]  ea, eb, exp_a, exp_b;
-    logic [22:0] ma, mb;
-    logic [23:0] sig_a, sig_b;
-    logic        a_ge_b;
-    logic        s_big, s_sml, eff_sub;
-    logic [7:0]  exp_big, exp_sml, exp_diff;
-    logic [23:0] sig_big, sig_sml;
-    logic [26:0] big27, sml_full, sml27, shifted_sml, mask_sml;
-    logic        sticky_align;
-    logic [27:0] sum28;
-    logic        zero_sign;
-    logic [8:0]  norm_exp, exp_final;
-    logic [22:0] mant23;
-    logic [23:0] mant_plus;
-    logic        g, r, s, round_up;
-    logic [4:0]  lz;
-    logic [26:0] shifted27;
-    logic [4:0]  lshift;
-    logic        found_lz;
-    int          k;
-
-    sa = a[31]; ea = a[30:23]; ma = a[22:0];
-    sb = b[31]; eb = b[30:23]; mb = b[22:0];
-
-    a_nan = (ea == 8'hFF) && (ma != 23'd0);
-    b_nan = (eb == 8'hFF) && (mb != 23'd0);
-    a_inf = (ea == 8'hFF) && (ma == 23'd0);
-    b_inf = (eb == 8'hFF) && (mb == 23'd0);
-
-    if (a_nan || b_nan) begin
-      return FP32_QNAN;
-    end else if (a_inf && b_inf) begin
-      return (sa != sb) ? FP32_QNAN : {sa, 8'hFF, 23'd0};
-    end else if (a_inf) begin
-      return {sa, 8'hFF, 23'd0};
-    end else if (b_inf) begin
-      return {sb, 8'hFF, 23'd0};
-    end
-
-    exp_a = (ea == 8'd0) ? 8'd1 : ea;
-    sig_a = (ea == 8'd0) ? {1'b0, ma} : {1'b1, ma};
-    exp_b = (eb == 8'd0) ? 8'd1 : eb;
-    sig_b = (eb == 8'd0) ? {1'b0, mb} : {1'b1, mb};
-
-    a_ge_b = ({exp_a, sig_a} >= {exp_b, sig_b});
-    if (a_ge_b) begin
-      s_big = sa; exp_big = exp_a; sig_big = sig_a;
-      s_sml = sb; exp_sml = exp_b; sig_sml = sig_b;
-    end else begin
-      s_big = sb; exp_big = exp_b; sig_big = sig_b;
-      s_sml = sa; exp_sml = exp_a; sig_sml = sig_a;
-    end
-
-    eff_sub  = s_big ^ s_sml;
-    exp_diff = exp_big - exp_sml;
-
-    big27    = {sig_big, 3'b000};
-    sml_full = {sig_sml, 3'b000};
-
-    if (exp_diff == 8'd0) begin
-      sml27 = sml_full;
-    end else if (exp_diff >= 8'd27) begin
-      sml27 = (sig_sml != 24'd0) ? 27'd1 : 27'd0;
-    end else begin
-      shifted_sml  = sml_full >> exp_diff[4:0];
-      mask_sml     = (27'd1 << exp_diff[4:0]) - 27'd1;
-      sticky_align = |(sml_full & mask_sml);
-      sml27        = {shifted_sml[26:1], shifted_sml[0] | sticky_align};
-    end
-
-    sum28 = eff_sub ? ({1'b0, big27} - {1'b0, sml27})
-                    : ({1'b0, big27} + {1'b0, sml27});
-
-    if (sum28 == 28'd0) begin
-      zero_sign = (sa == sb) ? sa : 1'b0;
-      return {zero_sign, 31'd0};
-    end
-
-    if (sum28[27]) begin
-      norm_exp = {1'b0, exp_big} + 9'd1;
-      mant23   = sum28[26:4];
-      g        = sum28[3];
-      r        = sum28[2];
-      s        = sum28[1] | sum28[0];
-    end else begin
-      lz       = 5'd26;
-      found_lz = 1'b0;
-      for (k = 26; k >= 0; k = k - 1) begin
-        if (!found_lz && sum28[k]) begin
-          lz       = 5'(26 - k);
-          found_lz = 1'b1;
-        end
-      end
-
-      if ({1'b0, exp_big} > {4'd0, lz}) begin
-        norm_exp  = {1'b0, exp_big} - {4'd0, lz};
-        shifted27 = sum28[26:0] << lz;
-      end else begin
-        lshift    = exp_big[4:0] - 5'd1;
-        shifted27 = sum28[26:0] << lshift;
-        norm_exp  = shifted27[26] ? 9'd1 : 9'd0;
-      end
-      mant23 = shifted27[25:3];
-      g      = shifted27[2];
-      r      = shifted27[1];
-      s      = shifted27[0];
-    end
-
-    round_up  = g && (r || s || mant23[0]);
-    mant_plus = {1'b0, mant23} + {23'd0, round_up};
-    exp_final = norm_exp + {8'd0, mant_plus[23]};
-
-    if (exp_final >= 9'd255) begin
-      return {s_big, 8'hFF, 23'd0};
-    end else begin
-      return {s_big, exp_final[7:0], mant_plus[22:0]};
-    end
-  endfunction
-
   // ==========================================================================
-  // STAGE 0 -> STAGE 1: Unpack, 2:4 Zero-Skip, Composable 16x(4x 4bx4b) Muls
+  // M0: decode, 2:4 gating, special flags, product exponent  (-> R0)
   // ==========================================================================
-  logic        valid_s1, acc_clear_s1, acc_en_s1;
-  logic signed [9:0] scale_exp_s1;
-  logic        any_nan_s1, any_pinf_s1, any_ninf_s1;
-  logic [15:0] prod16_lo_s1 [0:15];   // Lanes 0..15 (full Q2.14 for BF16 & MX)
-  logic [7:0]  prod8_hi_s1  [0:15];   // Lanes 16..31 (Q2.6 MX-only, implicit 8'b0)
-  logic [31:0] prod_sign_s1;
-  logic [31:0] prod_nz_s1;
-  logic signed [9:0] prod_exp_s1 [0:31];
-
-  // Combinational decode & composable sub-word multiplier outputs
-  logic [15:0] c_prod16_lo [0:15];
-  logic [7:0]  c_prod8_hi  [0:15];
-  logic [31:0] c_prod_sign;
-  logic [31:0] c_prod_nz;
-  logic signed [9:0] c_prod_exp [0:31];
-  logic        c_any_nan, c_any_pinf, c_any_ninf;
-  logic signed [9:0] c_scale_exp;
+  logic [7:0]  c0_alo [0:15];
+  logic [7:0]  c0_blo [0:15];
+  logic [3:0]  c0_ahi [0:15];
+  logic [3:0]  c0_bhi [0:15];
+  logic [31:0] c0_psign;
+  logic signed [9:0] c0_pexp [0:31];
+  logic        c0_nan, c0_pinf, c0_ninf, c0_is_bf16;
+  logic signed [9:0] c0_scale_exp;
 
   always_comb begin
     logic        is_bf16;
@@ -312,37 +233,39 @@ module mx_bdpu_lane
     logic [3:0]  siga4_lo, sigb4_lo, siga4_hi, sigb4_hi;
     logic signed [9:0] expa_lo, expb_lo, expa_hi, expb_hi;
     logic [7:0]  siga8_bf, sigb8_bf;
-    logic [3:0]  m00_a, m00_b, m01_a, m01_b, m10_a, m10_b, m11_a, m11_b;
-    logic [7:0]  p00, p01, p10, p11;
-    logic [15:0] p_bf16;
-    logic        en_lo, en_hi, ps_lo, ps_hi;
+    logic        en_lo, en_hi;
     logic [15:0] raw_bfa, raw_bfb;
+    logic [KW-1:0] t;
 
     is_bf16 = (fmt == FMT_BF16);
     fmt_a   = (fmt == FMT_W4A8) ? FMT_MXFP8_E4M3 : fmt;
     fmt_b   = (fmt == FMT_W4A8) ? FMT_MXFP4_E2M1 : fmt;
 
-    c_scale_exp = is_bf16 ? 10'sd0
-                          : ($signed({2'b00, scale_a}) + $signed({2'b00, scale_b}) - 10'sd254);
-    c_any_nan   = is_bf16 ? 1'b0 : ((scale_a == 8'hFF) || (scale_b == 8'hFF));
-    c_any_pinf  = 1'b0;
-    c_any_ninf  = 1'b0;
-
-    c_prod_sign = 32'd0;
-    c_prod_nz   = 32'd0;
+    c0_is_bf16   = is_bf16;
+    t            = ks_sum(KW'(scale_a), KW'(scale_b), 1'b0);
+    t            = ks_sub(t, KW'(254));                     // scale_a + scale_b - 254
+    c0_scale_exp = is_bf16 ? 10'sd0 : $signed(t[9:0]);
+    c0_nan       = is_bf16 ? 1'b0 : ((scale_a == 8'hFF) || (scale_b == 8'hFF));
+    c0_pinf      = 1'b0;
+    c0_ninf      = 1'b0;
+    c0_psign     = 32'd0;
 
     for (int i = 0; i < 16; i = i + 1) begin
-      c_prod16_lo[i]  = 16'd0;
-      c_prod8_hi[i]   = 8'd0;
-      c_prod_exp[i]   = -10'sd512;
-      c_prod_exp[i+16]= -10'sd512;
+      c0_alo[i]       = 8'd0;
+      c0_blo[i]       = 8'd0;
+      c0_ahi[i]       = 4'd0;
+      c0_bhi[i]       = 4'd0;
+      c0_pexp[i]      = -10'sd512;
+      c0_pexp[i+16]   = -10'sd512;
 
       en_lo = (!sp24_en) || sp24_mask[i];
       en_hi = (!is_bf16) && ((!sp24_en) || sp24_mask[i+16]);
 
-      // Decode lane i (either BF16 or MX)
-      raw_bfa = a_data[16*i +: 16];
-      raw_bfb = b_data[16*i +: 16];
+      raw_bfa  = a_data[16*i +: 16];
+      raw_bfb  = b_data[16*i +: 16];
+      siga8_bf = 8'd0;
+      sigb8_bf = 8'd0;
+      siga4_lo = 4'd0; sigb4_lo = 4'd0; siga4_hi = 4'd0; sigb4_hi = 4'd0;
 
       if (is_bf16) begin
         sa_lo   = raw_bfa[15];
@@ -358,488 +281,624 @@ module mx_bdpu_lane
         expa_lo = (raw_bfa[14:7] == 8'd0) ? -10'sd126 : ($signed({2'b00, raw_bfa[14:7]}) - 10'sd127);
         expb_lo = (raw_bfb[14:7] == 8'd0) ? -10'sd126 : ($signed({2'b00, raw_bfb[14:7]}) - 10'sd127);
 
-        siga4_lo = 4'd0; sigb4_lo = 4'd0;
-        sa_hi = 1'b0; sb_hi = 1'b0; siga4_hi = 4'd0; sigb4_hi = 4'd0;
+        sa_hi = 1'b0; sb_hi = 1'b0;
         expa_hi = 10'sd0; expb_hi = 10'sd0;
         za_hi = 1'b1; zb_hi = 1'b1; infa_hi = 1'b0; infb_hi = 1'b0; nana_hi = 1'b0; nanb_hi = 1'b0;
       end else begin
-        siga8_bf = 8'd0; sigb8_bf = 8'd0;
         decode_mx_elem(a_data[8*i +: 8],      fmt_a, sa_lo, siga4_lo, expa_lo, za_lo, infa_lo, nana_lo);
         decode_mx_elem(b_data[8*i +: 8],      fmt_b, sb_lo, sigb4_lo, expb_lo, zb_lo, infb_lo, nanb_lo);
         decode_mx_elem(a_data[8*(i+16) +: 8], fmt_a, sa_hi, siga4_hi, expa_hi, za_hi, infa_hi, nana_hi);
         decode_mx_elem(b_data[8*(i+16) +: 8], fmt_b, sb_hi, sigb4_hi, expb_hi, zb_hi, infb_hi, nanb_hi);
       end
 
-      // Composable 4-quad (4x 4b x 4b) multiplier slice with operand zero-gating
-      if (is_bf16) begin
-        m00_a = en_lo ? siga8_bf[3:0] : 4'd0;
-        m00_b = en_lo ? sigb8_bf[3:0] : 4'd0;
-        m01_a = en_lo ? siga8_bf[3:0] : 4'd0;
-        m01_b = en_lo ? sigb8_bf[7:4] : 4'd0;
-        m10_a = en_lo ? siga8_bf[7:4] : 4'd0;
-        m10_b = en_lo ? sigb8_bf[3:0] : 4'd0;
-        m11_a = en_lo ? siga8_bf[7:4] : 4'd0;
-        m11_b = en_lo ? sigb8_bf[7:4] : 4'd0;
-      end else begin
-        // MX modes: m00 handles lane i, m11 handles lane i+16, m01/m10 gated to 0!
-        m00_a = en_lo ? siga4_lo : 4'd0;
-        m00_b = en_lo ? sigb4_lo : 4'd0;
-        m01_a = 4'd0; m01_b = 4'd0;
-        m10_a = 4'd0; m10_b = 4'd0;
-        m11_a = en_hi ? siga4_hi : 4'd0;
-        m11_b = en_hi ? sigb4_hi : 4'd0;
-      end
-
-      p00    = m00_a * m00_b;
-      p01    = m01_a * m01_b;
-      p10    = m10_a * m10_b;
-      p11    = m11_a * m11_b;
-      p_bf16 = {p11, 8'd0} + ({3'd0, ({1'b0, p01} + {1'b0, p10}), 4'd0}) + {8'd0, p00};
-
-      // Lane i status & product
-      ps_lo = sa_lo ^ sb_lo;
+      // Lane i (lo): BF16 element i, or MX element i
       if (en_lo) begin
         if (nana_lo || nanb_lo || (infa_lo && zb_lo) || (infb_lo && za_lo)) begin
-          c_any_nan = 1'b1;
+          c0_nan = 1'b1;
         end else if (infa_lo || infb_lo) begin
-          if (ps_lo) c_any_ninf = 1'b1;
-          else       c_any_pinf = 1'b1;
+          if (sa_lo ^ sb_lo) c0_ninf = 1'b1;
+          else               c0_pinf = 1'b1;
         end else if (!(za_lo || zb_lo)) begin
-          c_prod16_lo[i] = is_bf16 ? p_bf16 : {p00, 8'd0};
-          c_prod_sign[i] = ps_lo;
-          c_prod_exp[i]  = expa_lo + expb_lo;
-          c_prod_nz[i]   = 1'b1;
+          c0_alo[i]     = is_bf16 ? siga8_bf : {4'd0, siga4_lo};
+          c0_blo[i]     = is_bf16 ? sigb8_bf : {4'd0, sigb4_lo};
+          c0_psign[i]   = sa_lo ^ sb_lo;
+          t             = ks_sum(KW'(expa_lo), KW'(expb_lo), 1'b0);
+          c0_pexp[i]    = $signed(t[9:0]);
         end
       end
 
-      // Lane i+16 status & product (MX modes only)
-      ps_hi = sa_hi ^ sb_hi;
+      // Lane i+16 (hi): MX modes only
       if (en_hi) begin
         if (nana_hi || nanb_hi || (infa_hi && zb_hi) || (infb_hi && za_hi)) begin
-          c_any_nan = 1'b1;
+          c0_nan = 1'b1;
         end else if (infa_hi || infb_hi) begin
-          if (ps_hi) c_any_ninf = 1'b1;
-          else       c_any_pinf = 1'b1;
+          if (sa_hi ^ sb_hi) c0_ninf = 1'b1;
+          else               c0_pinf = 1'b1;
         end else if (!(za_hi || zb_hi)) begin
-          c_prod8_hi[i]     = p11;
-          c_prod_sign[i+16] = ps_hi;
-          c_prod_exp[i+16]  = expa_hi + expb_hi;
-          c_prod_nz[i+16]   = 1'b1;
+          c0_ahi[i]       = siga4_hi;
+          c0_bhi[i]       = sigb4_hi;
+          c0_psign[i+16]  = sa_hi ^ sb_hi;
+          t               = ks_sum(KW'(expa_hi), KW'(expb_hi), 1'b0);
+          c0_pexp[i+16]   = $signed(t[9:0]);
         end
       end
     end
   end
 
+  ctl_t        ctl0;
+  logic [7:0]  r0_alo [0:15];
+  logic [7:0]  r0_blo [0:15];
+  logic [3:0]  r0_ahi [0:15];
+  logic [3:0]  r0_bhi [0:15];
+  logic [31:0] r0_psign;
+  logic signed [9:0] r0_pexp [0:31];
+  logic        r0_nan, r0_pinf, r0_ninf, r0_is_bf16;
+  logic signed [9:0] r0_scale_exp;
+
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      valid_s1     <= 1'b0;
-      acc_clear_s1 <= 1'b0;
-      acc_en_s1    <= 1'b0;
-      scale_exp_s1 <= 10'sd0;
-      any_nan_s1   <= 1'b0;
-      any_pinf_s1  <= 1'b0;
-      any_ninf_s1  <= 1'b0;
-      prod_sign_s1 <= 32'd0;
-      prod_nz_s1   <= 32'd0;
-      for (int i = 0; i < 16; i = i + 1) begin
-        prod16_lo_s1[i] <= 16'd0;
-        prod8_hi_s1[i]  <= 8'd0;
-      end
-      for (int i = 0; i < 32; i = i + 1) begin
-        prod_exp_s1[i] <= -10'sd512;
-      end
-    end else begin
-      valid_s1     <= valid_in;
-      acc_clear_s1 <= acc_clear;
-      acc_en_s1    <= acc_en;
-      scale_exp_s1 <= c_scale_exp;
-      any_nan_s1   <= c_any_nan;
-      any_pinf_s1  <= c_any_pinf;
-      any_ninf_s1  <= c_any_ninf;
-      prod_sign_s1 <= c_prod_sign;
-      prod_nz_s1   <= c_prod_nz;
-      for (int i = 0; i < 16; i = i + 1) begin
-        prod16_lo_s1[i] <= c_prod16_lo[i];
-        prod8_hi_s1[i]  <= c_prod8_hi[i];
-      end
-      for (int i = 0; i < 32; i = i + 1) begin
-        prod_exp_s1[i] <= c_prod_exp[i];
-      end
+    if (!rst_n) ctl0 <= '0;
+    else        ctl0 <= '{valid: valid_in, clr: acc_clear, en: acc_en, slot: acc_slot};
+    for (int i = 0; i < 16; i = i + 1) begin
+      r0_alo[i] <= c0_alo[i];
+      r0_blo[i] <= c0_blo[i];
+      r0_ahi[i] <= c0_ahi[i];
+      r0_bhi[i] <= c0_bhi[i];
     end
+    for (int i = 0; i < 32; i = i + 1) r0_pexp[i] <= c0_pexp[i];
+    r0_psign     <= c0_psign;
+    r0_nan       <= c0_nan;
+    r0_pinf      <= c0_pinf;
+    r0_ninf      <= c0_ninf;
+    r0_is_bf16   <= c0_is_bf16;
+    r0_scale_exp <= c0_scale_exp;
   end
 
   // ==========================================================================
-  // STAGE 1 -> STAGE 2: 5-Level Max-Exponent Comparator Tree (32 -> 1)
+  // M1: partial-product CSA + max-exponent radix-4 (32 -> 8) + sign popcount (-> R1)
   // ==========================================================================
-  logic signed [9:0] max_l1 [0:15];
-  logic signed [9:0] max_l2 [0:7];
-  logic signed [9:0] max_l3 [0:3];
-  logic signed [9:0] max_l4 [0:1];
-  logic signed [9:0] c_e_max;
+  logic [15:0] c1_slo [0:15];
+  logic [15:0] c1_klo [0:15];
+  logic [7:0]  c1_shi [0:15];
+  logic [7:0]  c1_khi [0:15];
+  logic signed [9:0] c1_max8 [0:7];
+  logic [5:0]  c1_scnt;
 
   always_comb begin
-    logic signed [9:0] eff_e [0:31];
-    for (int i = 0; i < 32; i = i + 1) begin
-      eff_e[i] = prod_nz_s1[i] ? prod_exp_s1[i] : -10'sd512;
+    for (int i = 0; i < 16; i = i + 1) begin
+      mul8_csa(r0_alo[i], r0_blo[i], c1_slo[i], c1_klo[i]);
+      mul4_csa(r0_ahi[i], r0_bhi[i], c1_shi[i], c1_khi[i]);
     end
-    for (int i = 0; i < 16; i = i + 1)
-      max_l1[i] = (eff_e[2*i] >= eff_e[2*i+1]) ? eff_e[2*i] : eff_e[2*i+1];
     for (int i = 0; i < 8; i = i + 1)
-      max_l2[i] = (max_l1[2*i] >= max_l1[2*i+1]) ? max_l1[2*i] : max_l1[2*i+1];
-    for (int i = 0; i < 4; i = i + 1)
-      max_l3[i] = (max_l2[2*i] >= max_l2[2*i+1]) ? max_l2[2*i] : max_l2[2*i+1];
-    for (int i = 0; i < 2; i = i + 1)
-      max_l4[i] = (max_l3[2*i] >= max_l3[2*i+1]) ? max_l3[2*i] : max_l3[2*i+1];
-    c_e_max = (|prod_nz_s1) ? ((max_l4[0] >= max_l4[1]) ? max_l4[0] : max_l4[1]) : 10'sd0;
+      c1_max8[i] = smax4(r0_pexp[4*i], r0_pexp[4*i+1], r0_pexp[4*i+2], r0_pexp[4*i+3]);
+    c1_scnt = popcnt32(r0_psign);
   end
 
-  logic        valid_s2, acc_clear_s2, acc_en_s2;
-  logic signed [9:0] scale_exp_s2, e_max_s2;
-  logic        any_nan_s2, any_pinf_s2, any_ninf_s2;
-  logic [15:0] prod16_lo_s2 [0:15];
-  logic [7:0]  prod8_hi_s2  [0:15];
-  logic [31:0] prod_sign_s2, prod_nz_s2;
-  logic signed [9:0] prod_exp_s2 [0:31];
+  ctl_t        ctl1;
+  logic [15:0] r1_slo [0:15];
+  logic [15:0] r1_klo [0:15];
+  logic [7:0]  r1_shi [0:15];
+  logic [7:0]  r1_khi [0:15];
+  logic [31:0] r1_psign;
+  logic signed [9:0] r1_pexp [0:31];
+  logic signed [9:0] r1_max8 [0:7];
+  logic [5:0]  r1_scnt;
+  logic        r1_nan, r1_pinf, r1_ninf, r1_is_bf16;
+  logic signed [9:0] r1_scale_exp;
 
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      valid_s2     <= 1'b0;
-      acc_clear_s2 <= 1'b0;
-      acc_en_s2    <= 1'b0;
-      scale_exp_s2 <= 10'sd0;
-      e_max_s2     <= 10'sd0;
-      any_nan_s2   <= 1'b0;
-      any_pinf_s2  <= 1'b0;
-      any_ninf_s2  <= 1'b0;
-      prod_sign_s2 <= 32'd0;
-      prod_nz_s2   <= 32'd0;
-      for (int i = 0; i < 16; i = i + 1) begin
-        prod16_lo_s2[i] <= 16'd0;
-        prod8_hi_s2[i]  <= 8'd0;
-      end
-      for (int i = 0; i < 32; i = i + 1) begin
-        prod_exp_s2[i] <= -10'sd512;
-      end
-    end else begin
-      valid_s2     <= valid_s1;
-      acc_clear_s2 <= acc_clear_s1;
-      acc_en_s2    <= acc_en_s1;
-      scale_exp_s2 <= scale_exp_s1;
-      e_max_s2     <= c_e_max;
-      any_nan_s2   <= any_nan_s1;
-      any_pinf_s2  <= any_pinf_s1;
-      any_ninf_s2  <= any_ninf_s1;
-      prod_sign_s2 <= prod_sign_s1;
-      prod_nz_s2   <= prod_nz_s1;
-      for (int i = 0; i < 16; i = i + 1) begin
-        prod16_lo_s2[i] <= prod16_lo_s1[i];
-        prod8_hi_s2[i]  <= prod8_hi_s1[i];
-      end
-      for (int i = 0; i < 32; i = i + 1) begin
-        prod_exp_s2[i] <= prod_exp_s1[i];
-      end
+    if (!rst_n) ctl1 <= '0;
+    else        ctl1 <= ctl0;
+    for (int i = 0; i < 16; i = i + 1) begin
+      r1_slo[i] <= c1_slo[i];
+      r1_klo[i] <= c1_klo[i];
+      r1_shi[i] <= c1_shi[i];
+      r1_khi[i] <= c1_khi[i];
     end
+    for (int i = 0; i < 32; i = i + 1) r1_pexp[i] <= r0_pexp[i];
+    for (int i = 0; i < 8; i = i + 1)  r1_max8[i] <= c1_max8[i];
+    r1_psign     <= r0_psign;
+    r1_scnt      <= c1_scnt;
+    r1_nan       <= r0_nan;
+    r1_pinf      <= r0_pinf;
+    r1_ninf      <= r0_ninf;
+    r1_is_bf16   <= r0_is_bf16;
+    r1_scale_exp <= r0_scale_exp;
   end
 
   // ==========================================================================
-  // STAGE 2 -> STAGE 3: Align to 29b + One's-Comp CSA Tree Part 1 (33 -> 10)
-  //   Exact identity: sum_i (-1)^s_i * M_i = sum_i sext36(s_i ? ~M_i : M_i) + popcount(active_s)
-  //   Eliminates 32 x 36-bit carry-propagate subtractors before the CSA tree!
+  // M2: product CPA + alignment (BF16 Q2.14 / MX Q2.6<<8) + max-exp (8 -> 2) (-> R2)
   // ==========================================================================
-  logic [35:0] csa_l3_v [0:9];
+  logic [15:0] c2_prod16 [0:15];
+  logic [7:0]  c2_phi [0:15];
+  logic signed [9:0] c2_max2 [0:1];
 
   always_comb begin
-    logic [35:0] t0 [0:32]; // 32 aligned one's-complement terms + 1 popcount(sign) correction
-    logic [35:0] l1 [0:21]; // 33 -> 22 (11 CSAs)
-    logic [35:0] l2 [0:14]; // 22 -> 15 (7 CSAs + 1 pass)
-    logic signed [9:0] delta;
-    logic [28:0] wide29, mag29, xored29;
-    logic [5:0]  sign_cnt;
-    logic        neg_active;
+    logic [KW-1:0] t;
+    for (int i = 0; i < 16; i = i + 1) begin
+      t = ks_sum(KW'(r1_slo[i]), KW'(r1_klo[i]), 1'b0);
+      c2_prod16[i] = r1_is_bf16 ? t[15:0] : {t[7:0], 8'd0};
+      t = ks_sum(KW'(r1_shi[i]), KW'(r1_khi[i]), 1'b0);
+      c2_phi[i] = t[7:0];
+    end
+    c2_max2[0] = smax4(r1_max8[0], r1_max8[1], r1_max8[2], r1_max8[3]);
+    c2_max2[1] = smax4(r1_max8[4], r1_max8[5], r1_max8[6], r1_max8[7]);
+  end
 
-    sign_cnt = 6'd0;
+  ctl_t        ctl2;
+  logic [15:0] r2_prod16 [0:15];
+  logic [7:0]  r2_phi [0:15];
+  logic [31:0] r2_psign;
+  logic [5:0]  r2_scnt;
+  logic signed [9:0] r2_pexp [0:31];
+  logic signed [9:0] r2_max2 [0:1];
+  logic        r2_nan, r2_pinf, r2_ninf;
+  logic signed [9:0] r2_scale_exp;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl2 <= '0;
+    else        ctl2 <= ctl1;
+    for (int i = 0; i < 16; i = i + 1) begin
+      r2_prod16[i] <= c2_prod16[i];
+      r2_phi[i]    <= c2_phi[i];
+    end
+    for (int i = 0; i < 32; i = i + 1) r2_pexp[i] <= r1_pexp[i];
+    r2_max2[0]    <= c2_max2[0];
+    r2_max2[1]    <= c2_max2[1];
+    r2_psign      <= r1_psign;
+    r2_scnt       <= r1_scnt;
+    r2_nan        <= r1_nan;
+    r2_pinf       <= r1_pinf;
+    r2_ninf       <= r1_ninf;
+    r2_scale_exp  <= r1_scale_exp;
+  end
+
+  // ==========================================================================
+  // M3: e_max (2 -> 1)  (-> R3)
+  // ==========================================================================
+  logic signed [9:0] c3_emax;
+  always_comb c3_emax = smax2(r2_max2[0], r2_max2[1]);
+
+  ctl_t        ctl3;
+  logic [15:0] r3_prod16 [0:15];
+  logic [7:0]  r3_phi [0:15];
+  logic [31:0] r3_psign;
+  logic [5:0]  r3_scnt;
+  logic signed [9:0] r3_pexp [0:31];
+  logic signed [9:0] r3_emax;
+  logic        r3_nan, r3_pinf, r3_ninf;
+  logic signed [9:0] r3_scale_exp;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl3 <= '0;
+    else        ctl3 <= ctl2;
+    for (int i = 0; i < 16; i = i + 1) begin
+      r3_prod16[i] <= r2_prod16[i];
+      r3_phi[i]    <= r2_phi[i];
+    end
+    for (int i = 0; i < 32; i = i + 1) r3_pexp[i] <= r2_pexp[i];
+    r3_emax       <= c3_emax;
+    r3_psign      <= r2_psign;
+    r3_scnt       <= r2_scnt;
+    r3_nan        <= r2_nan;
+    r3_pinf       <= r2_pinf;
+    r3_ninf       <= r2_ninf;
+    r3_scale_exp  <= r2_scale_exp;
+  end
+
+  // ==========================================================================
+  // M4: delta_i = e_max - p_i (saturating), exponent base for the normaliser (-> R4)
+  //   base127 = e_max - 27 + scale_exp + 127 = e_max + scale_exp + 100
+  // ==========================================================================
+  logic [4:0]  c4_delta5 [0:31];
+  logic [31:0] c4_dz;
+  logic signed [10:0] c4_base127;
+
+  always_comb begin
+    logic [KW-1:0] t;
+    logic [9:0]    delta;
     for (int i = 0; i < 32; i = i + 1) begin
-      delta      = 10'sd0;
-      wide29     = 29'd0;
-      mag29      = 29'd0;
-      xored29    = 29'd0;
-      neg_active = 1'b0;
-      if (prod_nz_s2[i]) begin
-        delta = e_max_s2 - prod_exp_s2[i];
-        if (i < 16) wide29 = {prod16_lo_s2[i], 13'd0};
-        else        wide29 = {prod8_hi_s2[i-16], 21'd0};
-        if (delta >= 10'sd29) mag29 = 29'd0;
-        else                  mag29 = wide29 >> delta[4:0];
-        neg_active = prod_sign_s2[i];
-        xored29    = neg_active ? (~mag29) : mag29;
-        t0[i]      = {{7{neg_active}}, xored29};
-        sign_cnt   = sign_cnt + {5'd0, neg_active};
-      end else begin
-        t0[i] = 36'd0;
-      end
+      t            = ks_sub(KW'(r3_emax), KW'(r3_pexp[i]));
+      delta        = t[9:0];
+      c4_delta5[i] = delta[4:0];
+      c4_dz[i]     = (delta[9:5] != 5'd0) || (delta[4:0] >= 5'd29);
     end
-    t0[32] = {30'd0, sign_cnt};
+    t          = ks_sum(KW'(r3_emax), KW'(r3_scale_exp), 1'b0);
+    t          = ks_sum(t, KW'(100), 1'b0);
+    c4_base127 = $signed(t[10:0]);
+  end
 
-    // CSA Level 1: 33 -> 22
-    for (int g = 0; g < 11; g = g + 1) begin
+  ctl_t        ctl4;
+  logic [15:0] r4_prod16 [0:15];
+  logic [7:0]  r4_phi [0:15];
+  logic [31:0] r4_psign;
+  logic [5:0]  r4_scnt;
+  logic [4:0]  r4_delta5 [0:31];
+  logic [31:0] r4_dz;
+  logic signed [10:0] r4_base127;
+  logic        r4_nan, r4_pinf, r4_ninf;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl4 <= '0;
+    else        ctl4 <= ctl3;
+    for (int i = 0; i < 16; i = i + 1) begin
+      r4_prod16[i] <= r3_prod16[i];
+      r4_phi[i]    <= r3_phi[i];
+    end
+    for (int i = 0; i < 32; i = i + 1) r4_delta5[i] <= c4_delta5[i];
+    r4_dz         <= c4_dz;
+    r4_base127    <= c4_base127;
+    r4_psign      <= r3_psign;
+    r4_scnt       <= r3_scnt;
+    r4_nan        <= r3_nan;
+    r4_pinf       <= r3_pinf;
+    r4_ninf       <= r3_ninf;
+  end
+
+  // ==========================================================================
+  // M5: align (barrel) + one's-complement + CSA levels 1,2  (-> R5)
+  //   Exact identity: sum_i (-1)^s_i M_i = sum_i sext36(s_i ? ~M_i : M_i) + popcount(s)
+  // ==========================================================================
+  logic [35:0] c5_v [0:14];
+
+  always_comb begin
+    logic [35:0] t0 [0:31];
+    logic [35:0] l1 [0:21];
+    logic [35:0] l2 [0:14];
+    logic [28:0] wide29, mag29, xored29;
+
+    for (int i = 0; i < 32; i = i + 1) begin
+      if (i < 16) wide29 = {r4_prod16[i], 13'd0};
+      else        wide29 = {r4_phi[i-16], 21'd0};
+      mag29   = r4_dz[i] ? 29'd0 : (wide29 >> r4_delta5[i]);
+      xored29 = r4_psign[i] ? (~mag29) : mag29;
+      t0[i]   = {{7{r4_psign[i]}}, xored29};
+    end
+
+    for (int g = 0; g < 10; g = g + 1)
       csa36(t0[3*g], t0[3*g+1], t0[3*g+2], l1[2*g], l1[2*g+1]);
-    end
+    l1[20] = t0[30];
+    l1[21] = t0[31];
 
-    // CSA Level 2: 22 -> 15
-    for (int g = 0; g < 7; g = g + 1) begin
+    for (int g = 0; g < 7; g = g + 1)
       csa36(l1[3*g], l1[3*g+1], l1[3*g+2], l2[2*g], l2[2*g+1]);
-    end
     l2[14] = l1[21];
 
-    // CSA Level 3: 15 -> 10
-    for (int g = 0; g < 5; g = g + 1) begin
-      csa36(l2[3*g], l2[3*g+1], l2[3*g+2], csa_l3_v[2*g], csa_l3_v[2*g+1]);
-    end
+    for (int i = 0; i < 15; i = i + 1) c5_v[i] = l2[i];
   end
 
-  logic        valid_s3, acc_clear_s3, acc_en_s3;
-  logic signed [9:0] scale_exp_s3, e_max_s3;
-  logic        any_nan_s3, any_pinf_s3, any_ninf_s3;
-  logic [35:0] csa_s3 [0:9];
+  ctl_t        ctl5;
+  logic [35:0] r5_v [0:14];
+  logic [5:0]  r5_scnt;
+  logic signed [10:0] r5_base127;
+  logic        r5_nan, r5_pinf, r5_ninf;
 
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      valid_s3     <= 1'b0;
-      acc_clear_s3 <= 1'b0;
-      acc_en_s3    <= 1'b0;
-      scale_exp_s3 <= 10'sd0;
-      e_max_s3     <= 10'sd0;
-      any_nan_s3   <= 1'b0;
-      any_pinf_s3  <= 1'b0;
-      any_ninf_s3  <= 1'b0;
-      for (int i = 0; i < 10; i = i + 1) csa_s3[i] <= 36'd0;
-    end else begin
-      valid_s3     <= valid_s2;
-      acc_clear_s3 <= acc_clear_s2;
-      acc_en_s3    <= acc_en_s2;
-      scale_exp_s3 <= scale_exp_s2;
-      e_max_s3     <= e_max_s2;
-      any_nan_s3   <= any_nan_s2;
-      any_pinf_s3  <= any_pinf_s2;
-      any_ninf_s3  <= any_ninf_s2;
-      for (int i = 0; i < 10; i = i + 1) csa_s3[i] <= csa_l3_v[i];
-    end
+    if (!rst_n) ctl5 <= '0;
+    else        ctl5 <= ctl4;
+    for (int i = 0; i < 15; i = i + 1) r5_v[i] <= c5_v[i];
+    r5_scnt       <= r4_scnt;
+    r5_base127    <= r4_base127;
+    r5_nan        <= r4_nan;
+    r5_pinf       <= r4_pinf;
+    r5_ninf       <= r4_ninf;
   end
 
   // ==========================================================================
-  // STAGE 3 -> STAGE 4: CSA Part 2 (10 -> 2) + Single 36-bit CPA
+  // M6: remaining CSA levels (16 -> 2 vectors)  (-> R6)
   // ==========================================================================
-  logic [35:0] c_csa_sum;
+  logic [35:0] c6_x, c6_y;
 
   always_comb begin
-    logic [35:0] l4 [0:6]; // 10 -> 7 (3 CSAs + 1 pass)
-    logic [35:0] l5 [0:4]; // 7 -> 5  (2 CSAs + 1 pass)
-    logic [35:0] l6 [0:3]; // 5 -> 4  (1 CSA  + 2 pass)
-    logic [35:0] l7 [0:2]; // 4 -> 3  (1 CSA  + 1 pass)
-    logic [35:0] fin_s, fin_c;
+    logic [35:0] v0 [0:15];
+    logic [35:0] v1 [0:10];
+    logic [35:0] v2 [0:7];
+    logic [35:0] v3 [0:5];
+    logic [35:0] v4 [0:3];
+    logic [35:0] v5 [0:2];
 
-    // 10 -> 7
-    csa36(csa_s3[0], csa_s3[1], csa_s3[2], l4[0], l4[1]);
-    csa36(csa_s3[3], csa_s3[4], csa_s3[5], l4[2], l4[3]);
-    csa36(csa_s3[6], csa_s3[7], csa_s3[8], l4[4], l4[5]);
-    l4[6] = csa_s3[9];
+    for (int i = 0; i < 15; i = i + 1) v0[i] = r5_v[i];
+    v0[15] = {30'd0, r5_scnt};
 
-    // 7 -> 5
-    csa36(l4[0], l4[1], l4[2], l5[0], l5[1]);
-    csa36(l4[3], l4[4], l4[5], l5[2], l5[3]);
-    l5[4] = l4[6];
+    for (int g = 0; g < 5; g = g + 1)
+      csa36(v0[3*g], v0[3*g+1], v0[3*g+2], v1[2*g], v1[2*g+1]);
+    v1[10] = v0[15];
 
-    // 5 -> 4
-    csa36(l5[0], l5[1], l5[2], l6[0], l6[1]);
-    l6[2] = l5[3];
-    l6[3] = l5[4];
+    for (int g = 0; g < 3; g = g + 1)
+      csa36(v1[3*g], v1[3*g+1], v1[3*g+2], v2[2*g], v2[2*g+1]);
+    v2[6] = v1[9];
+    v2[7] = v1[10];
 
-    // 4 -> 3
-    csa36(l6[0], l6[1], l6[2], l7[0], l7[1]);
-    l7[2] = l6[3];
+    for (int g = 0; g < 2; g = g + 1)
+      csa36(v2[3*g], v2[3*g+1], v2[3*g+2], v3[2*g], v3[2*g+1]);
+    v3[4] = v2[6];
+    v3[5] = v2[7];
 
-    // 3 -> 2
-    csa36(l7[0], l7[1], l7[2], fin_s, fin_c);
+    csa36(v3[0], v3[1], v3[2], v4[0], v4[1]);
+    csa36(v3[3], v3[4], v3[5], v4[2], v4[3]);
 
-    // Single 36-bit carry-propagate adder
-    c_csa_sum = fin_s + fin_c;
+    csa36(v4[0], v4[1], v4[2], v5[0], v5[1]);
+    v5[2] = v4[3];
+
+    csa36(v5[0], v5[1], v5[2], c6_x, c6_y);
   end
 
-  logic        valid_s4, acc_clear_s4, acc_en_s4;
-  logic signed [9:0] scale_exp_s4, e_max_s4;
-  logic        any_nan_s4, any_pinf_s4, any_ninf_s4;
-  logic [35:0] csa_sum_s4;
+  ctl_t        ctl6;
+  logic [35:0] r6_x, r6_y;
+  logic signed [10:0] r6_base127;
+  logic        r6_nan, r6_pinf, r6_ninf;
 
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      valid_s4     <= 1'b0;
-      acc_clear_s4 <= 1'b0;
-      acc_en_s4    <= 1'b0;
-      scale_exp_s4 <= 10'sd0;
-      e_max_s4     <= 10'sd0;
-      any_nan_s4   <= 1'b0;
-      any_pinf_s4  <= 1'b0;
-      any_ninf_s4  <= 1'b0;
-      csa_sum_s4   <= 36'd0;
-    end else begin
-      valid_s4     <= valid_s3;
-      acc_clear_s4 <= acc_clear_s3;
-      acc_en_s4    <= acc_en_s3;
-      scale_exp_s4 <= scale_exp_s3;
-      e_max_s4     <= e_max_s3;
-      any_nan_s4   <= any_nan_s3;
-      any_pinf_s4  <= any_pinf_s3;
-      any_ninf_s4  <= any_ninf_s3;
-      csa_sum_s4   <= c_csa_sum;
-    end
+    if (!rst_n) ctl6 <= '0;
+    else        ctl6 <= ctl5;
+    r6_x          <= c6_x;
+    r6_y          <= c6_y;
+    r6_base127    <= r5_base127;
+    r6_nan        <= r5_nan;
+    r6_pinf       <= r5_pinf;
+    r6_ninf       <= r5_ninf;
   end
 
   // ==========================================================================
-  // STAGE 4 -> STAGE 5: Normalize 36-bit CSA Sum + Shared Scale -> IEEE FP32
+  // M7: dual 36-bit Kogge-Stone CPA (S and S-1 -> |S| without a negate chain)
+  //   -S = ~(S - 1) = ~(X + Y + all_ones);  X+Y-1 = KS(~(X^Y), (X|Y)<<1)
   // ==========================================================================
-  logic [31:0] c_dot_fp32;
+  logic [35:0] csa_sum36;          // exposed for formal: signed 36-bit CSA total
+  logic [34:0] c7_abs;
+  logic        c7_sign;
 
   always_comb begin
-    logic        res_sign;
-    logic [34:0] abs_sum, norm35, mask_sub;
+    logic [KW-1:0] ts, tm;
+    ts         = ks_sum(KW'(r6_x), KW'(r6_y), 1'b0);
+    tm         = ks_sum(KW'(~(r6_x ^ r6_y)), KW'({(r6_x[34:0] | r6_y[34:0]), 1'b0}), 1'b0);
+    csa_sum36  = ts[35:0];
+    c7_sign    = ts[35];
+    c7_abs     = c7_sign ? ~tm[34:0] : ts[34:0];
+  end
+
+  ctl_t        ctl7;
+  logic [34:0] r7_abs;
+  logic        r7_sign;
+  logic signed [10:0] r7_base127;
+  logic        r7_nan, r7_pinf, r7_ninf;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl7 <= '0;
+    else        ctl7 <= ctl6;
+    r7_abs      <= c7_abs;
+    r7_sign     <= c7_sign;
+    r7_base127  <= r6_base127;
+    r7_nan      <= r6_nan;
+    r7_pinf     <= r6_pinf;
+    r7_ninf     <= r6_ninf;
+  end
+
+  // ==========================================================================
+  // M8: LZC + normalise + exponent / subnormal-shift arithmetic  (-> R8)
+  // ==========================================================================
+  logic [34:0] c8_norm;
+  logic signed [10:0] c8_expb, c8_subraw;
+  logic        c8_zero;
+
+  always_comb begin
+    logic [5:0]  lzc_pos, lz6;
+    logic        az;
+    logic [KW-1:0] t;
+
+    c8_zero = (r7_abs == 35'd0);
+    lz6     = lzc64({r7_abs, 29'h1FFF_FFFF}, az);        // leading zeros within 35 bits
+    c8_norm = r7_abs << lz6;
+    lzc_pos = 6'd34 - lz6;
+    t         = ks_sum(KW'(r7_base127), KW'({5'd0, lzc_pos}), 1'b0);
+    c8_expb   = $signed(t[10:0]);
+    // sub_shift = 1 - exp_biased = (1 - base127) - lzc_pos
+    t         = ks_sub(KW'(11'sd1) , KW'(r7_base127));
+    t         = ks_sub(t, KW'({5'd0, lzc_pos}));
+    c8_subraw = $signed(t[10:0]);
+  end
+
+  ctl_t        ctl8;
+  logic [34:0] r8_norm;
+  logic signed [10:0] r8_expb, r8_subraw;
+  logic        r8_sign, r8_zero, r8_nan, r8_pinf, r8_ninf;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl8 <= '0;
+    else        ctl8 <= ctl7;
+    r8_norm   <= c8_norm;
+    r8_expb   <= c8_expb;
+    r8_subraw <= c8_subraw;
+    r8_sign   <= r7_sign;
+    r8_zero   <= c8_zero;
+    r8_nan    <= r7_nan;
+    r8_pinf   <= r7_pinf;
+    r8_ninf   <= r7_ninf;
+  end
+
+  // ==========================================================================
+  // M9: regime select, subnormal right-shift, g / rs extraction  (-> R9)
+  //   cls: 00 normal, 01 subnormal (round), 10 +/-Inf, 11 +/-0 (underflow)
+  // ==========================================================================
+  logic [22:0] c9_mant;
+  logic        c9_g, c9_rs;
+  logic [1:0]  c9_cls;
+  logic [2:0]  c9_ovr;   // 0 none, 1 QNaN, 2 +Inf, 3 -Inf, 4 +0
+
+  always_comb begin
     logic [33:0] shifted_sub;
-    logic [5:0]  lzc_pos, sh_left;
-    logic        found_hi;
-    logic signed [10:0] exp_unb, exp_biased, sub_shift;
-    logic [22:0] mant23;
-    logic [23:0] mant_plus;
-    logic        g, r, s, lost_sticky, round_up;
-    logic signed [10:0] exp_final;
-    int          k;
+    logic [34:0] mask_sub;
+    logic        lost_sticky;
+    logic [4:0]  sub5;
+    logic        ge255, le0, sub_big;
 
-    res_sign    = 1'b0;
-    abs_sum     = 35'd0;
-    norm35      = 35'd0;
     shifted_sub = 34'd0;
     mask_sub    = 35'd0;
-    lzc_pos     = 6'd0;
-    sh_left     = 6'd0;
-    found_hi    = 1'b0;
-    exp_unb     = 11'sd0;
-    exp_biased  = 11'sd0;
-    sub_shift   = 11'sd0;
-    mant23      = 23'd0;
-    mant_plus   = 24'd0;
-    g           = 1'b0;
-    r           = 1'b0;
-    s           = 1'b0;
     lost_sticky = 1'b0;
-    round_up    = 1'b0;
-    exp_final   = 11'sd0;
+    sub5        = r8_subraw[4:0];
+    ge255       = ge_s11(r8_expb, 11'sd255);
+    le0         = ge_s11(11'sd0, r8_expb);
+    sub_big     = ge_s11(r8_subraw, 11'sd26);
 
-    if (any_nan_s4 || (any_pinf_s4 && any_ninf_s4)) begin
-      c_dot_fp32 = FP32_QNAN;
-    end else if (any_pinf_s4) begin
-      c_dot_fp32 = FP32_POS_INF;
-    end else if (any_ninf_s4) begin
-      c_dot_fp32 = FP32_NEG_INF;
-    end else if (csa_sum_s4 == 36'd0) begin
-      c_dot_fp32 = FP32_POS_ZERO;
-    end else begin
-      res_sign = csa_sum_s4[35];
-      abs_sum  = res_sign ? (-csa_sum_s4[34:0]) : csa_sum_s4[34:0];
+    c9_mant = r8_norm[33:11];
+    c9_g    = r8_norm[10];
+    c9_rs   = |r8_norm[9:0];
+    c9_cls  = 2'b00;
 
-      lzc_pos  = 6'd0;
-      found_hi = 1'b0;
-      for (k = 34; k >= 0; k = k - 1) begin
-        if (!found_hi && abs_sum[k]) begin
-          lzc_pos  = 6'(k);
-          found_hi = 1'b1;
-        end
-      end
-
-      sh_left    = 6'd34 - lzc_pos;
-      norm35     = abs_sum << sh_left;
-      exp_unb    = $signed({e_max_s4[9], e_max_s4}) - 11'sd27
-                   + $signed({scale_exp_s4[9], scale_exp_s4})
-                   + $signed({5'd0, lzc_pos});
-      exp_biased = exp_unb + 11'sd127;
-
-      if (exp_biased >= 11'sd255) begin
-        c_dot_fp32 = {res_sign, 8'hFF, 23'd0};
-      end else if (exp_biased <= 11'sd0) begin
-        sub_shift = 11'sd1 - exp_biased;
-        if (sub_shift >= 11'sd26) begin
-          c_dot_fp32 = {res_sign, 31'd0};
-        end else begin
-          shifted_sub = 34'(norm35 >> sub_shift[4:0]);
-          mask_sub    = (35'd1 << sub_shift[4:0]) - 35'd1;
-          lost_sticky = |(norm35 & mask_sub);
-          mant23      = shifted_sub[33:11];
-          g           = shifted_sub[10];
-          r           = shifted_sub[9];
-          s           = (|shifted_sub[8:0]) | lost_sticky;
-          round_up    = g && (r || s || mant23[0]);
-          mant_plus   = {1'b0, mant23} + {23'd0, round_up};
-          if (mant_plus[23]) c_dot_fp32 = {res_sign, 8'd1, mant_plus[22:0]};
-          else               c_dot_fp32 = {res_sign, 8'd0, mant_plus[22:0]};
-        end
+    if (ge255) begin
+      c9_cls = 2'b10;
+    end else if (le0) begin
+      if (sub_big) begin
+        c9_cls = 2'b11;
       end else begin
-        mant23    = norm35[33:11];
-        g         = norm35[10];
-        r         = norm35[9];
-        s         = |norm35[8:0];
-        round_up  = g && (r || s || mant23[0]);
-        mant_plus = {1'b0, mant23} + {23'd0, round_up};
-        exp_final = exp_biased + $signed({10'd0, mant_plus[23]});
-        if (exp_final >= 11'sd255) c_dot_fp32 = {res_sign, 8'hFF, 23'd0};
-        else                       c_dot_fp32 = {res_sign, exp_final[7:0], mant_plus[22:0]};
+        c9_cls      = 2'b01;
+        shifted_sub = 34'(r8_norm >> sub5);
+        mask_sub    = (35'd1 << sub5) - 35'd1;
+        lost_sticky = |(r8_norm & mask_sub);
+        c9_mant     = shifted_sub[33:11];
+        c9_g        = shifted_sub[10];
+        c9_rs       = (|shifted_sub[9:0]) | lost_sticky;
       end
     end
+
+    if (r8_nan || (r8_pinf && r8_ninf)) c9_ovr = 3'd1;
+    else if (r8_pinf)                   c9_ovr = 3'd2;
+    else if (r8_ninf)                   c9_ovr = 3'd3;
+    else if (r8_zero)                   c9_ovr = 3'd4;
+    else                                c9_ovr = 3'd0;
   end
 
-  logic        valid_s5, acc_clear_s5, acc_en_s5;
-  logic [31:0] dot_fp32_s5;
+  ctl_t        ctl9;
+  logic [22:0] r9_mant;
+  logic        r9_g, r9_rs, r9_sign;
+  logic [1:0]  r9_cls;
+  logic [2:0]  r9_ovr;
+  logic [7:0]  r9_exp8;
 
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      valid_s5     <= 1'b0;
-      acc_clear_s5 <= 1'b0;
-      acc_en_s5    <= 1'b0;
-      dot_fp32_s5  <= FP32_POS_ZERO;
-    end else begin
-      valid_s5     <= valid_s4;
-      acc_clear_s5 <= acc_clear_s4;
-      acc_en_s5    <= acc_en_s4;
-      dot_fp32_s5  <= c_dot_fp32;
-    end
+    if (!rst_n) ctl9 <= '0;
+    else        ctl9 <= ctl8;
+    r9_mant <= c9_mant;
+    r9_g    <= c9_g;
+    r9_rs   <= c9_rs;
+    r9_cls  <= c9_cls;
+    r9_ovr  <= c9_ovr;
+    r9_sign <= r8_sign;
+    r9_exp8 <= r8_expb[7:0];
   end
 
   // ==========================================================================
-  // STAGE 5 -> STAGE 6: IEEE-754 FP32 Master Accumulator (II=1)
+  // M10: RTNE round + pack + special override -> dot FP32  (-> R10)
   // ==========================================================================
-  logic [31:0] acc_reg;
-  logic [31:0] dot_out_reg;
-  logic        valid_out_reg;
-  logic [31:0] acc_next;
+  logic [31:0] c10_dot;
 
   always_comb begin
-    logic [31:0] acc_base;
-    acc_base = acc_clear_s5 ? FP32_POS_ZERO : acc_reg;
-    acc_next = fp32_add_func(acc_base, dot_fp32_s5);
+    logic        round_up, carry_m;
+    logic [22:0] mant_inc;
+    logic [7:0]  exp_inc;
+    logic [KW-1:0] t;
+    logic [31:0] res;
+
+    round_up = r9_g & (r9_rs | r9_mant[0]);
+    carry_m  = round_up & (&r9_mant);
+    t        = ks_sum(KW'(r9_mant), KW'(0), round_up);
+    mant_inc = t[22:0];
+    t        = ks_sum(KW'(r9_exp8), KW'(0), carry_m);
+    exp_inc  = t[7:0];
+
+    unique case (r9_cls)
+      2'b00:   res = (carry_m && (r9_exp8 == 8'd254)) ? {r9_sign, 8'hFF, 23'd0}
+                                                      : {r9_sign, exp_inc, mant_inc};
+      2'b01:   res = carry_m ? {r9_sign, 8'd1, mant_inc} : {r9_sign, 8'd0, mant_inc};
+      2'b10:   res = {r9_sign, 8'hFF, 23'd0};
+      default: res = {r9_sign, 31'd0};
+    endcase
+
+    unique case (r9_ovr)
+      3'd1:    c10_dot = FP32_QNAN;
+      3'd2:    c10_dot = FP32_POS_INF;
+      3'd3:    c10_dot = FP32_NEG_INF;
+      3'd4:    c10_dot = FP32_POS_ZERO;
+      default: c10_dot = res;
+    endcase
   end
+
+  ctl_t        ctl10;
+  logic [31:0] r10_dot;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) ctl10 <= '0;
+    else        ctl10 <= ctl9;
+    r10_dot <= c10_dot;
+  end
+
+  // ==========================================================================
+  // A1..A6: interleaved FP32 master accumulator (6 slots, 6-stage adder)
+  // ==========================================================================
+  logic [31:0] acc_slots [0:ACC_SLOTS-1];
+  logic [31:0] acc_rd, add_a, add_b, add_y;
+
+  always_comb begin
+    unique case (ctl10.slot)
+      3'd1:    acc_rd = acc_slots[1];
+      3'd2:    acc_rd = acc_slots[2];
+      3'd3:    acc_rd = acc_slots[3];
+      3'd4:    acc_rd = acc_slots[4];
+      3'd5:    acc_rd = acc_slots[5];
+      default: acc_rd = acc_slots[0];
+    endcase
+    add_a = (ctl10.clr && ctl10.en) ? FP32_POS_ZERO : acc_rd;
+    add_b = ctl10.en ? r10_dot : FP32_POS_ZERO;   // en=0: acc + (+0) == acc (acc is never -0)
+  end
+
+  cm1_fp32_add_pipe u_acc_add (
+    .clk (clk),
+    .a   (add_a),
+    .b   (add_b),
+    .y   (add_y)
+  );
+
+  ctl_t        ctl_a1, ctl_a2, ctl_a3, ctl_a4, ctl_a5;
+  logic [31:0] dd [0:5];
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      acc_reg       <= FP32_POS_ZERO;
-      dot_out_reg   <= FP32_POS_ZERO;
-      valid_out_reg <= 1'b0;
+      ctl_a1 <= '0;
+      ctl_a2 <= '0;
+      ctl_a3 <= '0;
+      ctl_a4 <= '0;
+      ctl_a5 <= '0;
     end else begin
-      valid_out_reg <= valid_s5;
-      dot_out_reg   <= dot_fp32_s5;
-      if (valid_s5 && acc_en_s5) begin
-        acc_reg <= acc_next;
-      end
+      ctl_a1 <= ctl10;
+      ctl_a2 <= ctl_a1;
+      ctl_a3 <= ctl_a2;
+      ctl_a4 <= ctl_a3;
+      ctl_a5 <= ctl_a4;
     end
+    dd[0] <= r10_dot;
+    for (int k = 1; k < 6; k = k + 1) dd[k] <= dd[k-1];
   end
 
-  assign valid_out = valid_out_reg;
-  assign dot_out   = dot_out_reg;
-  assign acc_out   = acc_reg;
+  logic        vld_out_r;
+  logic [31:0] acc_out_r;
+  logic [2:0]  slot_out_r;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      for (int s = 0; s < ACC_SLOTS; s = s + 1) acc_slots[s] <= FP32_POS_ZERO;
+      vld_out_r  <= 1'b0;
+    end else begin
+      vld_out_r  <= ctl_a5.valid;
+      if (ctl_a5.valid && ctl_a5.en) begin
+        for (int s = 0; s < ACC_SLOTS; s = s + 1)
+          if (ctl_a5.slot == 3'(s)) acc_slots[s] <= add_y;
+      end
+    end
+    acc_out_r  <= add_y;
+    slot_out_r <= ctl_a5.slot;
+  end
+
+  assign valid_out    = vld_out_r;
+  assign dot_out      = dd[5];
+  assign acc_out      = acc_out_r;
+  assign acc_slot_out = slot_out_r;
 
 endmodule : mx_bdpu_lane

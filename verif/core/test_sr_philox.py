@@ -22,7 +22,7 @@ from verif.golden.bit_exact_ops import (
 NUM_VECTORS = 12000
 SEED = 202603
 PRNG_SEED64 = 0xDEAD_BEEF_CAFE_BABE
-PIPE_LATENCY = 3
+PIPE_LATENCY = 6   # SR_PHILOX_LATENCY
 
 
 def _pack_u32s(vals):
@@ -173,6 +173,7 @@ async def test_sr_philox_bit_exact(dut):
                     "seed": SEED,
                     "bit_exact_mismatches": mismatches,
                     "cycles_simulated": total_cycles + 6,
+                    "pipeline_latency": PIPE_LATENCY,
                     "sr_midpoint_empirical_p": round(mid_prob, 5),
                     "status": "PASS",
                 },

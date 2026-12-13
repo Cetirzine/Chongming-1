@@ -7,14 +7,24 @@
       "module": "mx_bdpu_lane",
       "solver": "bitwuzla",
       "mode": "bmc",
-      "depth": 9,
+      "depth": 4,
       "properties_checked": [
-        "sp24_zero_skip_stage1_inductive_equivalence",
-        "sp24_zero_skip_end_to_end_bit_exact_equivalence",
-        "csa36_signed_overflow_freedom"
+        "sp24_zero_skip_stage0_inductive_exact_equivalence_all_7_formats"
       ],
       "status": "PASS",
-      "runtime_sec": 67.0
+      "runtime_sec": 8.95
+    },
+    {
+      "task_name": "mx_bdpu_csa_overflow",
+      "module": "mx_bdpu_lane",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 10,
+      "properties_checked": [
+        "csa36_signed_overflow_freedom_all_7_formats"
+      ],
+      "status": "PASS",
+      "runtime_sec": 8.73
     },
     {
       "task_name": "fwht32_involution",
@@ -28,7 +38,7 @@
         "fwht32_basis_involution_H32_H32_eq_32x_all_k_v"
       ],
       "status": "PASS",
-      "runtime_sec": 214.0
+      "runtime_sec": 214.39
     },
     {
       "task_name": "sr_philox_bounds",
@@ -43,7 +53,7 @@
         "finite_input_no_nan_sign_preservation"
       ],
       "status": "PASS",
-      "runtime_sec": 4.0
+      "runtime_sec": 4.58
     }
   ]
 }

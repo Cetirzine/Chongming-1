@@ -49,9 +49,6 @@ module bpd_gr_encoder
   // --------------------------------------------------------------------------
   logic [7:0]  s1_ref_exp;
   logic [7:0]  s1_delta_u;
-  logic [7:0]  s1_zz;
-  logic [11:0] s1_gr_code_msb;
-  logic [3:0]  s1_gr_len;
 
   logic [7:0][7:0] s1_planes;
   logic [7:0]      s1_nz_mask;
@@ -60,32 +57,8 @@ module bpd_gr_encoder
   logic [47:0]     s1_sp24_payload;
 
   always_comb begin
-    logic [7:0] sign_ext;
-    logic [7:0] delta_shl;
     s1_ref_exp = in_exp_reset ? 8'd127 : prev_exp_q;
     s1_delta_u = in_exp - s1_ref_exp;
-    sign_ext   = {8{s1_delta_u[7]}};
-    delta_shl  = {s1_delta_u[6:0], 1'b0};
-    s1_zz      = delta_shl ^ sign_ext;
-
-    // Golomb-Rice k=1, 4-bit capped + 4'b1111 escape to raw 8-bit exponent
-    if (s1_zz[7:1] == 7'd0) begin
-      // q=0: 0 r (2 bits)
-      s1_gr_code_msb = {1'b0, s1_zz[0], 10'd0};
-      s1_gr_len      = 4'd2;
-    end else if (s1_zz[7:1] == 7'd1) begin
-      // q=1: 10 r (3 bits)
-      s1_gr_code_msb = {2'b10, s1_zz[0], 9'd0};
-      s1_gr_len      = 4'd3;
-    end else if (s1_zz[7:1] == 7'd2) begin
-      // q=2: 110 r (4 bits)
-      s1_gr_code_msb = {3'b110, s1_zz[0], 8'd0};
-      s1_gr_len      = 4'd4;
-    end else begin
-      // Escape: 1111 + raw 8-bit in_exp (12 bits)
-      s1_gr_code_msb = {4'b1111, in_exp};
-      s1_gr_len      = 4'd12;
-    end
   end
 
   // Bit-plane transposition (8 elements x 8 bits) with XOR-with-sign
@@ -160,8 +133,7 @@ module bpd_gr_encoder
   logic            st1_exp_reset;
   logic [7:0]      st1_raw_exp;
   logic [63:0]     st1_raw_data;
-  logic [11:0]     st1_gr_code_msb;
-  logic [3:0]      st1_gr_len;
+  logic [7:0]      st1_delta;
   logic [7:0][7:0] st1_planes;
   logic [7:0]      st1_nz_mask;
   logic            st1_sp24_ok;
@@ -175,8 +147,7 @@ module bpd_gr_encoder
       st1_exp_reset    <= 1'b0;
       st1_raw_exp      <= 8'd0;
       st1_raw_data     <= 64'd0;
-      st1_gr_code_msb  <= 12'd0;
-      st1_gr_len       <= 4'd0;
+      st1_delta        <= 8'd0;
       st1_planes       <= '0;
       st1_nz_mask      <= 8'd0;
       st1_sp24_ok      <= 1'b0;
@@ -189,8 +160,7 @@ module bpd_gr_encoder
         st1_exp_reset    <= in_exp_reset;
         st1_raw_exp      <= in_exp;
         st1_raw_data     <= in_data;
-        st1_gr_code_msb  <= s1_gr_code_msb;
-        st1_gr_len       <= s1_gr_len;
+        st1_delta        <= s1_delta_u;
         st1_planes       <= s1_planes;
         st1_nz_mask      <= s1_nz_mask;
         st1_sp24_ok      <= s1_sp24_ok;
@@ -205,22 +175,53 @@ module bpd_gr_encoder
   //   - Dense packing of non-zero planes into 64b buffer (LSB-anchored)
   //   - Exact bit-budget check & automatic raw_bypass decision
   // --------------------------------------------------------------------------
+  // ZigZag + Golomb-Rice k=1 (4-bit capped + 4'b1111 escape to the raw 8-bit exponent)
+  logic [11:0] s2_gr_code_msb;
+  logic [3:0]  s2_gr_len;
+  always_comb begin
+    logic [6:0] q7;
+    logic       r1;
+    q7 = st1_delta[6:0] ^ {7{st1_delta[7]}};   // zz[7:1]
+    r1 = st1_delta[7];                          // zz[0] (= sign of the delta)
+    if (q7 == 7'd0) begin
+      s2_gr_code_msb = {1'b0, r1, 10'd0};        // q=0: 0 r
+      s2_gr_len      = 4'd2;
+    end else if (q7 == 7'd1) begin
+      s2_gr_code_msb = {2'b10, r1, 9'd0};        // q=1: 10 r
+      s2_gr_len      = 4'd3;
+    end else if (q7 == 7'd2) begin
+      s2_gr_code_msb = {3'b110, r1, 8'd0};       // q=2: 110 r
+      s2_gr_len      = 4'd4;
+    end else begin
+      s2_gr_code_msb = {4'b1111, st1_raw_exp};   // escape: 1111 + raw exponent
+      s2_gr_len      = 4'd12;
+    end
+  end
+
   logic [3:0]  s2_plane_cnt;
   logic [63:0] s2_packed_bp;
   logic [63:0] s2_payload_comp;
-  logic [6:0]  s2_payload_bits;
-  logic [6:0]  s2_total_bits;
   logic        s2_raw_bypass;
 
+  // 4-bit population count (2 logic levels)
+  function automatic logic [2:0] pop4(input logic [3:0] x);
+    return {2'b00, x[0]} + {2'b00, x[1]} + {2'b00, x[2]} + {2'b00, x[3]};
+  endfunction
+
   always_comb begin
-    logic [3:0] p_idx [0:7];
-    logic [3:0] acc;
-    acc = 4'd0;
-    for (int b = 0; b < 8; b++) begin
-      p_idx[b] = acc;
-      acc      = acc + {3'd0, st1_nz_mask[b]};
-    end
-    s2_plane_cnt = acc;
+    logic [2:0] p_idx [0:7];   // number of active planes strictly below plane b (0..7)
+    logic [2:0] lo_cnt, hi_cnt;
+    lo_cnt = pop4(st1_nz_mask[3:0]);
+    hi_cnt = pop4(st1_nz_mask[7:4]);
+    p_idx[0] = 3'd0;
+    p_idx[1] = {2'b00, st1_nz_mask[0]};
+    p_idx[2] = pop4({2'b00, st1_nz_mask[1:0]});
+    p_idx[3] = pop4({1'b0, st1_nz_mask[2:0]});
+    p_idx[4] = lo_cnt;
+    p_idx[5] = lo_cnt + {2'b00, st1_nz_mask[4]};
+    p_idx[6] = lo_cnt + pop4({2'b00, st1_nz_mask[5:4]});
+    p_idx[7] = lo_cnt + pop4({1'b0, st1_nz_mask[6:4]});
+    s2_plane_cnt = {1'b0, lo_cnt} + {1'b0, hi_cnt};
 
     // LSB-anchored bit-plane payload: [7:0] = nz_mask, [8 + 8*k +: 8] = k-th active plane
     // Only valid without overflow when s2_plane_cnt <= 7 (<= 64 bits total)
@@ -230,8 +231,8 @@ module bpd_gr_encoder
       logic [7:0] chosen_plane;
       chosen_plane = 8'd0;
       for (int b = 0; b < 8; b++) begin
-        if (st1_nz_mask[b] && (p_idx[b] == 4'(slot))) begin
-          chosen_plane = st1_planes[b];
+        if (st1_nz_mask[b] && (p_idx[b] == 3'(slot))) begin
+          chosen_plane = chosen_plane | st1_planes[b];
         end
       end
       s2_packed_bp[8 + slot*8 +: 8] = chosen_plane;
@@ -239,15 +240,16 @@ module bpd_gr_encoder
 
     if (st1_mode == CODEC_MODE_SPARSE_24) begin
       s2_payload_comp = {16'd0, st1_sp24_payload};
-      s2_payload_bits = 7'd48;
-      s2_total_bits   = 7'd1 + {3'd0, st1_gr_len} + 7'd48;
-      s2_raw_bypass   = !st1_sp24_ok || (s2_total_bits > 7'd73);
+      // 1 + gr_len(<=12) + 48 = 61 <= 73 always: only an invalid 2:4 pattern bypasses
+      s2_raw_bypass   = !st1_sp24_ok;
     end else begin
       s2_payload_comp = s2_packed_bp;
-      s2_payload_bits = 7'd8 + {s2_plane_cnt, 3'b000};
-      s2_total_bits   = 7'd1 + {3'd0, st1_gr_len} + s2_payload_bits;
-      // Auto-bypass whenever payload exceeds 64b (all 8 planes active) OR total frame > 73b
-      s2_raw_bypass   = (s2_plane_cnt > 4'd7) || (s2_total_bits > 7'd73);
+      // total = 1 + gr_len + 8 + 8*cnt. cnt == 8 -> payload 72b > 64b -> bypass;
+      // cnt == 7 fits only while the exponent code is short (gr_len <= 4 -> 69b);
+      // an escape code (gr_len == 12) would make it 77b > 73b -> bypass; cnt <= 6 is
+      // always <= 69b. (Identical decision to the exhaustive length compare of Wave 2A.)
+      s2_raw_bypass   = (&st1_nz_mask) ||
+                        ((s2_gr_len == 4'd12) && (s2_plane_cnt == 4'd7));
     end
   end
 
@@ -260,8 +262,7 @@ module bpd_gr_encoder
   logic [11:0]     st2_gr_code_msb;
   logic [3:0]      st2_gr_len;
   logic [63:0]     st2_payload_comp;
-  logic [6:0]      st2_payload_bits;
-  logic [6:0]      st2_total_bits;
+  logic [2:0]      st2_plane_cnt;
   logic            st2_raw_bypass;
 
   always_ff @(posedge clk) begin
@@ -274,8 +275,7 @@ module bpd_gr_encoder
       st2_gr_code_msb  <= 12'd0;
       st2_gr_len       <= 4'd0;
       st2_payload_comp <= 64'd0;
-      st2_payload_bits <= 7'd0;
-      st2_total_bits   <= 7'd0;
+      st2_plane_cnt    <= 3'd0;
       st2_raw_bypass   <= 1'b0;
     end else if (pipe_en) begin
       st2_valid        <= st1_valid;
@@ -283,11 +283,10 @@ module bpd_gr_encoder
       st2_exp_reset    <= st1_exp_reset;
       st2_raw_exp      <= st1_raw_exp;
       st2_raw_data     <= st1_raw_data;
-      st2_gr_code_msb  <= st1_gr_code_msb;
-      st2_gr_len       <= st1_gr_len;
+      st2_gr_code_msb  <= s2_gr_code_msb;
+      st2_gr_len       <= s2_gr_len;
       st2_payload_comp <= s2_payload_comp;
-      st2_payload_bits <= s2_payload_bits;
-      st2_total_bits   <= s2_total_bits;
+      st2_plane_cnt    <= s2_plane_cnt[2:0];
       st2_raw_bypass   <= s2_raw_bypass;
     end
   end
@@ -306,6 +305,7 @@ module bpd_gr_encoder
   always_comb begin
     logic [71:0] exp_shifted;
     logic [71:0] pay_masked;
+    logic [6:0]  payload_bits;
     // Place GR code in top bits [71 : 72-gr_len] cleanly zeroing unused bits
     unique case (st2_gr_len)
       4'd2:    exp_shifted = {st2_gr_code_msb[11:10], 70'd0};
@@ -315,14 +315,17 @@ module bpd_gr_encoder
     endcase
     pay_masked = {8'd0, st2_payload_comp};
 
+    // payload (mask + active planes, or 2:4 nibbles) bit count, then frame totals
+    payload_bits = (st2_mode == CODEC_MODE_SPARSE_24) ? 7'd48
+                                                      : (7'd8 + {st2_plane_cnt, 3'b000});
     if (st2_raw_bypass) begin
       s3_packet         = {1'b1, st2_raw_exp, st2_raw_data};
       s3_bitlen         = 7'd73;
       s3_payload_bitlen = 7'd65;
     end else begin
       s3_packet         = {1'b0, (exp_shifted | pay_masked)};
-      s3_bitlen         = st2_total_bits;
-      s3_payload_bitlen = 7'd1 + st2_payload_bits;
+      s3_bitlen         = 7'd1 + {3'd0, st2_gr_len} + payload_bits;
+      s3_payload_bitlen = 7'd1 + payload_bits;
     end
   end
 

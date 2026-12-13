@@ -1,0 +1,1261 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T07:02:14.711601+00:00",
+  "tool_versions": {
+    "yosys": "Yosys 0.71+243 (git sha1 f67048a5f, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "opensta": "3.2.0",
+    "verilator": "Verilator 5.055 devel rev v5.054-613-g1b7745374 (mod)",
+    "eqy": "EQY v0.71-3-gd35005d",
+    "sby": "SBY v0.71-7-gb21f778"
+  },
+  "modules": {
+    "mx_bdpu_lane": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/mx_bdpu_lane/synth/mx_bdpu_lane_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/mx_bdpu_lane/spef/mx_bdpu_lane_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 3419.0975,
+        "seq": 2001.105,
+        "sram_macros": 0.0,
+        "total_cell": 5420.2025,
+        "placed_util_0p65": 8338.773
+      },
+      "cell_counts": {
+        "total": 36977,
+        "dff": 5490,
+        "comb": 31487,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -129.079,
+        "tns_ps": -59040.941,
+        "crit_path_ps": 779.079,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.2836,
+        "fmax_routed_1p15x_ghz": 1.1161,
+        "fmax_routed_1p25x_ghz": 1.0269
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 560.401,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.7844
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 21.23395,
+        "tt_switching_mw": 6.008033,
+        "tt_leakage_mw": 0.071341,
+        "tt_total_mw": 27.31332,
+        "ss_internal_mw": 17.76061,
+        "ss_switching_mw": 4.55714,
+        "ss_leakage_mw": 0.698879,
+        "ss_total_mw": 23.01663,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "mx_bdpu_lane",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/mx_bdpu_lane/spef/mx_bdpu_lane_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 36977,
+        "dff_count": 5490,
+        "macro_count": 0,
+        "cell_area_um2": 5420.2025,
+        "placed_area_um2": 8338.7731,
+        "die_side_um": 91.3169,
+        "base_l2_um": 0.9498,
+        "nets_annotated": 37348,
+        "max_fanout": 5490,
+        "total_wire_len_um": 44282.5539,
+        "total_wire_cap_ff": 7339.745,
+        "total_wire_res_kohm": 1176.04611
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/mx_bdpu_lane",
+        "vcd_size_bytes": 34547831,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 5420.4212,
+          "cell_count_total": 36977,
+          "ss_crit_path_ps": 754.737,
+          "ss_fmax_spef_ghz": 1.325,
+          "ss_fmax_routed_1p15x_ghz": 1.1521,
+          "tt_fmax_spef_ghz": 1.8472,
+          "tt_total_power_default_mw": 27.16833
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 5420.4212,
+          "cell_count_total": 36977,
+          "ss_crit_path_ps": 754.736,
+          "ss_fmax_spef_ghz": 1.325,
+          "ss_fmax_routed_1p15x_ghz": 1.1521,
+          "tt_fmax_spef_ghz": 1.8472,
+          "tt_total_power_default_mw": 22.6519
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 5420.2025,
+          "cell_count_total": 36977,
+          "ss_crit_path_ps": 779.079,
+          "ss_fmax_spef_ghz": 1.2836,
+          "ss_fmax_routed_1p15x_ghz": 1.1161,
+          "tt_fmax_spef_ghz": 1.7844,
+          "tt_total_power_default_mw": 20.9142
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 5420.0129,
+          "cell_count_total": 36977,
+          "ss_crit_path_ps": 825.716,
+          "ss_fmax_spef_ghz": 1.2111,
+          "ss_fmax_routed_1p15x_ghz": 1.0531,
+          "tt_fmax_spef_ghz": 1.694,
+          "tt_total_power_default_mw": 18.13463
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 5420.0129,
+          "cell_count_total": 36977,
+          "ss_crit_path_ps": 825.716,
+          "ss_fmax_spef_ghz": 1.2111,
+          "ss_fmax_routed_1p15x_ghz": 1.0531,
+          "tt_fmax_spef_ghz": 1.694,
+          "tt_total_power_default_mw": 13.61877
+        }
+      ]
+    },
+    "bf16_baseline_lane": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/bf16_baseline_lane/synth/bf16_baseline_lane_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/bf16_baseline_lane/spef/bf16_baseline_lane_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 4064.6561,
+        "seq": 3324.6045,
+        "sram_macros": 0.0,
+        "total_cell": 7389.2606,
+        "placed_util_0p65": 11368.0933
+      },
+      "cell_counts": {
+        "total": 49879,
+        "dff": 9121,
+        "comb": 40758,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -139.793,
+        "tns_ps": -8278.899,
+        "crit_path_ps": 789.793,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.2662,
+        "fmax_routed_1p15x_ghz": 1.101,
+        "fmax_routed_1p25x_ghz": 1.0129
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 562.468,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.7779
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 34.59428,
+        "tt_switching_mw": 8.127526,
+        "tt_leakage_mw": 0.098802,
+        "tt_total_mw": 42.8206,
+        "ss_internal_mw": 28.85068,
+        "ss_switching_mw": 6.168221,
+        "ss_leakage_mw": 0.965472,
+        "ss_total_mw": 35.98437,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "bf16_baseline_lane",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/bf16_baseline_lane/spef/bf16_baseline_lane_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 49879,
+        "dff_count": 9121,
+        "macro_count": 0,
+        "cell_area_um2": 7389.2606,
+        "placed_area_um2": 11368.0932,
+        "die_side_um": 106.6213,
+        "base_l2_um": 0.9548,
+        "nets_annotated": 49047,
+        "max_fanout": 9121,
+        "total_wire_len_um": 58484.3276,
+        "total_wire_cap_ff": 9693.9454,
+        "total_wire_res_kohm": 1553.28567
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/bf16_baseline_lane",
+        "vcd_size_bytes": 46594786,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 7390.1209,
+          "cell_count_total": 49879,
+          "ss_crit_path_ps": 773.367,
+          "ss_fmax_spef_ghz": 1.293,
+          "ss_fmax_routed_1p15x_ghz": 1.1244,
+          "tt_fmax_spef_ghz": 1.8109,
+          "tt_total_power_default_mw": 57.32105
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 7390.1209,
+          "cell_count_total": 49879,
+          "ss_crit_path_ps": 773.367,
+          "ss_fmax_spef_ghz": 1.293,
+          "ss_fmax_routed_1p15x_ghz": 1.1244,
+          "tt_fmax_spef_ghz": 1.8109,
+          "tt_total_power_default_mw": 47.78363
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 7389.2606,
+          "cell_count_total": 49879,
+          "ss_crit_path_ps": 789.793,
+          "ss_fmax_spef_ghz": 1.2662,
+          "ss_fmax_routed_1p15x_ghz": 1.101,
+          "tt_fmax_spef_ghz": 1.7779,
+          "tt_total_power_default_mw": 44.11552
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 7389.2169,
+          "cell_count_total": 49879,
+          "ss_crit_path_ps": 803.821,
+          "ss_fmax_spef_ghz": 1.2441,
+          "ss_fmax_routed_1p15x_ghz": 1.0818,
+          "tt_fmax_spef_ghz": 1.7549,
+          "tt_total_power_default_mw": 38.24684
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 7389.2169,
+          "cell_count_total": 49879,
+          "ss_crit_path_ps": 803.821,
+          "ss_fmax_spef_ghz": 1.2441,
+          "ss_fmax_routed_1p15x_ghz": 1.0818,
+          "tt_fmax_spef_ghz": 1.7549,
+          "tt_total_power_default_mw": 28.7098
+        }
+      ]
+    },
+    "fwht32_unit": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/fwht32_unit/synth/fwht32_unit_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/fwht32_unit/spef/fwht32_unit_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 2144.9221,
+        "seq": 936.4005,
+        "sram_macros": 0.0,
+        "total_cell": 3081.3226,
+        "placed_util_0p65": 4740.4963
+      },
+      "cell_counts": {
+        "total": 22663,
+        "dff": 2569,
+        "comb": 20094,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -138.7,
+        "tns_ps": -11129.072,
+        "crit_path_ps": 752.612,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.3287,
+        "fmax_routed_1p15x_ghz": 1.1554,
+        "fmax_routed_1p25x_ghz": 1.063
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 537.463,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.8606
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 16.21315,
+        "tt_switching_mw": 6.243662,
+        "tt_leakage_mw": 0.04241,
+        "tt_total_mw": 22.49922,
+        "ss_internal_mw": 13.5281,
+        "ss_switching_mw": 4.760115,
+        "ss_leakage_mw": 0.407847,
+        "ss_total_mw": 18.69606,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "fwht32_unit",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/fwht32_unit/spef/fwht32_unit_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 22663,
+        "dff_count": 2569,
+        "macro_count": 0,
+        "cell_area_um2": 3081.3226,
+        "placed_area_um2": 4740.4963,
+        "die_side_um": 68.8513,
+        "base_l2_um": 0.9147,
+        "nets_annotated": 23210,
+        "max_fanout": 2569,
+        "total_wire_len_um": 26296.5519,
+        "total_wire_cap_ff": 4358.3033,
+        "total_wire_res_kohm": 698.30257
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/fwht32_unit",
+        "vcd_size_bytes": 32931081,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 3082.2849,
+          "cell_count_total": 22663,
+          "ss_crit_path_ps": 730.509,
+          "ss_fmax_spef_ghz": 1.3689,
+          "ss_fmax_routed_1p15x_ghz": 1.1904,
+          "tt_fmax_spef_ghz": 1.9085,
+          "tt_total_power_default_mw": 18.63343
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 3081.7746,
+          "cell_count_total": 22663,
+          "ss_crit_path_ps": 738.467,
+          "ss_fmax_spef_ghz": 1.3542,
+          "ss_fmax_routed_1p15x_ghz": 1.1775,
+          "tt_fmax_spef_ghz": 1.8957,
+          "tt_total_power_default_mw": 15.53334
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 3081.3226,
+          "cell_count_total": 22663,
+          "ss_crit_path_ps": 752.612,
+          "ss_fmax_spef_ghz": 1.3287,
+          "ss_fmax_routed_1p15x_ghz": 1.1554,
+          "tt_fmax_spef_ghz": 1.8606,
+          "tt_total_power_default_mw": 14.34066
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 3081.3226,
+          "cell_count_total": 22663,
+          "ss_crit_path_ps": 752.612,
+          "ss_fmax_spef_ghz": 1.3287,
+          "ss_fmax_routed_1p15x_ghz": 1.1554,
+          "tt_fmax_spef_ghz": 1.8606,
+          "tt_total_power_default_mw": 12.43407
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 3081.3226,
+          "cell_count_total": 22663,
+          "ss_crit_path_ps": 752.612,
+          "ss_fmax_spef_ghz": 1.3287,
+          "ss_fmax_routed_1p15x_ghz": 1.1554,
+          "tt_fmax_spef_ghz": 1.8606,
+          "tt_total_power_default_mw": 9.335961
+        }
+      ]
+    },
+    "sr_philox": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/sr_philox/synth/sr_philox_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/sr_philox/spef/sr_philox_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 1960.6892,
+        "seq": 1958.094,
+        "sram_macros": 0.0,
+        "total_cell": 3918.7832,
+        "placed_util_0p65": 6028.8973
+      },
+      "cell_counts": {
+        "total": 24389,
+        "dff": 5372,
+        "comb": 19017,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -109.577,
+        "tns_ps": -23138.799,
+        "crit_path_ps": 759.577,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.3165,
+        "fmax_routed_1p15x_ghz": 1.1448,
+        "fmax_routed_1p25x_ghz": 1.0532
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 544.77,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.8356
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 20.81474,
+        "tt_switching_mw": 5.005296,
+        "tt_leakage_mw": 0.05142,
+        "tt_total_mw": 25.87146,
+        "ss_internal_mw": 17.3521,
+        "ss_switching_mw": 3.806971,
+        "ss_leakage_mw": 0.499493,
+        "ss_total_mw": 21.65856,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "sr_philox",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/sr_philox/spef/sr_philox_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 24389,
+        "dff_count": 5372,
+        "macro_count": 0,
+        "cell_area_um2": 3918.7832,
+        "placed_area_um2": 6028.8972,
+        "die_side_um": 77.646,
+        "base_l2_um": 0.9944,
+        "nets_annotated": 25494,
+        "max_fanout": 5372,
+        "total_wire_len_um": 31370.6902,
+        "total_wire_cap_ff": 5199.3655,
+        "total_wire_res_kohm": 833.06899
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/sr_philox",
+        "vcd_size_bytes": 26624981,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 3923.2156,
+          "cell_count_total": 24389,
+          "ss_crit_path_ps": 736.413,
+          "ss_fmax_spef_ghz": 1.3579,
+          "ss_fmax_routed_1p15x_ghz": 1.1808,
+          "tt_fmax_spef_ghz": 1.9004,
+          "tt_total_power_default_mw": 25.01973
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 3920.5183,
+          "cell_count_total": 24389,
+          "ss_crit_path_ps": 751.068,
+          "ss_fmax_spef_ghz": 1.3314,
+          "ss_fmax_routed_1p15x_ghz": 1.1578,
+          "tt_fmax_spef_ghz": 1.8714,
+          "tt_total_power_default_mw": 20.85164
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 3918.7832,
+          "cell_count_total": 24389,
+          "ss_crit_path_ps": 759.577,
+          "ss_fmax_spef_ghz": 1.3165,
+          "ss_fmax_routed_1p15x_ghz": 1.1448,
+          "tt_fmax_spef_ghz": 1.8356,
+          "tt_total_power_default_mw": 19.24625
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 3918.7832,
+          "cell_count_total": 24389,
+          "ss_crit_path_ps": 759.577,
+          "ss_fmax_spef_ghz": 1.3165,
+          "ss_fmax_routed_1p15x_ghz": 1.1448,
+          "tt_fmax_spef_ghz": 1.8356,
+          "tt_total_power_default_mw": 16.68788
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 3918.7832,
+          "cell_count_total": 24389,
+          "ss_crit_path_ps": 759.577,
+          "ss_fmax_spef_ghz": 1.3165,
+          "ss_fmax_routed_1p15x_ghz": 1.1448,
+          "tt_fmax_spef_ghz": 1.8356,
+          "tt_total_power_default_mw": 12.52823
+        }
+      ]
+    },
+    "bpd_gr_lane": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/bpd_gr_lane/synth/bpd_gr_lane_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/bpd_gr_lane/spef/bpd_gr_lane_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 417.1338,
+        "seq": 328.4145,
+        "sram_macros": 0.0,
+        "total_cell": 745.5483,
+        "placed_util_0p65": 1146.9974
+      },
+      "cell_counts": {
+        "total": 5222,
+        "dff": 901,
+        "comb": 4321,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 535.074,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.8689,
+        "fmax_routed_1p15x_ghz": 1.6251,
+        "fmax_routed_1p25x_ghz": 1.4951
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 389.238,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 2.5691
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 3.565634,
+        "tt_switching_mw": 0.83743,
+        "tt_leakage_mw": 0.010147,
+        "tt_total_mw": 4.413211,
+        "ss_internal_mw": 2.968895,
+        "ss_switching_mw": 0.639599,
+        "ss_leakage_mw": 0.098167,
+        "ss_total_mw": 3.70666,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "bpd_gr_lane",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/bpd_gr_lane/spef/bpd_gr_lane_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 5222,
+        "dff_count": 901,
+        "macro_count": 0,
+        "cell_area_um2": 745.5483,
+        "placed_area_um2": 1146.9974,
+        "die_side_um": 33.8673,
+        "base_l2_um": 0.9373,
+        "nets_annotated": 5337,
+        "max_fanout": 901,
+        "total_wire_len_um": 6326.1848,
+        "total_wire_cap_ff": 1048.1285,
+        "total_wire_res_kohm": 167.90211
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/bpd_gr_lane",
+        "vcd_size_bytes": 3692667,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 745.5483,
+          "cell_count_total": 5222,
+          "ss_crit_path_ps": 535.074,
+          "ss_fmax_spef_ghz": 1.8689,
+          "ss_fmax_routed_1p15x_ghz": 1.6251,
+          "tt_fmax_spef_ghz": 2.5691,
+          "tt_total_power_default_mw": 3.100373
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 745.5483,
+          "cell_count_total": 5222,
+          "ss_crit_path_ps": 535.074,
+          "ss_fmax_spef_ghz": 1.8689,
+          "ss_fmax_routed_1p15x_ghz": 1.6251,
+          "tt_fmax_spef_ghz": 2.5691,
+          "tt_total_power_default_mw": 2.585277
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 745.5483,
+          "cell_count_total": 5222,
+          "ss_crit_path_ps": 535.074,
+          "ss_fmax_spef_ghz": 1.8689,
+          "ss_fmax_routed_1p15x_ghz": 1.6251,
+          "tt_fmax_spef_ghz": 2.5691,
+          "tt_total_power_default_mw": 2.387159
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 745.5483,
+          "cell_count_total": 5222,
+          "ss_crit_path_ps": 535.074,
+          "ss_fmax_spef_ghz": 1.8689,
+          "ss_fmax_routed_1p15x_ghz": 1.6251,
+          "tt_fmax_spef_ghz": 2.5691,
+          "tt_total_power_default_mw": 2.070173
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 745.5483,
+          "cell_count_total": 5222,
+          "ss_crit_path_ps": 535.074,
+          "ss_fmax_spef_ghz": 1.8689,
+          "ss_fmax_routed_1p15x_ghz": 1.6251,
+          "tt_fmax_spef_ghz": 2.5691,
+          "tt_total_power_default_mw": 1.555061
+        }
+      ]
+    },
+    "tt_noc_router": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/tt_noc_router/synth/tt_noc_router_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/tt_noc_router/spef/tt_noc_router_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 1228.5108,
+        "seq": 1128.1275,
+        "sram_macros": 0.0,
+        "total_cell": 2356.6383,
+        "placed_util_0p65": 3625.5974
+      },
+      "cell_counts": {
+        "total": 15353,
+        "dff": 3095,
+        "comb": 12258,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -21.54,
+        "tns_ps": -56.826,
+        "crit_path_ps": 636.883,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.5701,
+        "fmax_routed_1p15x_ghz": 1.3653,
+        "fmax_routed_1p25x_ghz": 1.2561
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 461.026,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 2.1691
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 9.539939,
+        "tt_switching_mw": 2.265857,
+        "tt_leakage_mw": 0.030715,
+        "tt_total_mw": 11.83651,
+        "ss_internal_mw": 7.974557,
+        "ss_switching_mw": 1.724238,
+        "ss_leakage_mw": 0.300287,
+        "ss_total_mw": 9.999081,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "tt_noc_router",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/tt_noc_router/spef/tt_noc_router_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 15353,
+        "dff_count": 3095,
+        "macro_count": 0,
+        "cell_area_um2": 2356.6383,
+        "placed_area_um2": 3625.5974,
+        "die_side_um": 60.2129,
+        "base_l2_um": 0.9719,
+        "nets_annotated": 15638,
+        "max_fanout": 3095,
+        "total_wire_len_um": 19459.8465,
+        "total_wire_cap_ff": 3225.0218,
+        "total_wire_res_kohm": 516.70675
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/tt_noc_router",
+        "vcd_size_bytes": 10087595,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 2356.857,
+          "cell_count_total": 15353,
+          "ss_crit_path_ps": 622.447,
+          "ss_fmax_spef_ghz": 1.6066,
+          "ss_fmax_routed_1p15x_ghz": 1.397,
+          "tt_fmax_spef_ghz": 2.2357,
+          "tt_total_power_default_mw": 11.89398
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 2356.6383,
+          "cell_count_total": 15353,
+          "ss_crit_path_ps": 636.883,
+          "ss_fmax_spef_ghz": 1.5701,
+          "ss_fmax_routed_1p15x_ghz": 1.3653,
+          "tt_fmax_spef_ghz": 2.1691,
+          "tt_total_power_default_mw": 9.916261
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 2356.6383,
+          "cell_count_total": 15353,
+          "ss_crit_path_ps": 636.883,
+          "ss_fmax_spef_ghz": 1.5701,
+          "ss_fmax_routed_1p15x_ghz": 1.3653,
+          "tt_fmax_spef_ghz": 2.1691,
+          "tt_total_power_default_mw": 9.156169
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 2356.6383,
+          "cell_count_total": 15353,
+          "ss_crit_path_ps": 636.883,
+          "ss_fmax_spef_ghz": 1.5701,
+          "ss_fmax_routed_1p15x_ghz": 1.3653,
+          "tt_fmax_spef_ghz": 2.1691,
+          "tt_total_power_default_mw": 7.939349
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 2356.6383,
+          "cell_count_total": 15353,
+          "ss_crit_path_ps": 636.883,
+          "ss_fmax_spef_ghz": 1.5701,
+          "ss_fmax_routed_1p15x_ghz": 1.3653,
+          "tt_fmax_spef_ghz": 2.1691,
+          "tt_total_power_default_mw": 5.961956
+        }
+      ]
+    },
+    "noc_baseline_vc_router": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/noc_baseline_vc_router/synth/noc_baseline_vc_router_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/noc_baseline_vc_router/spef/noc_baseline_vc_router_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 6377.9044,
+        "seq": 2075.8275,
+        "sram_macros": 0.0,
+        "total_cell": 8453.7319,
+        "placed_util_0p65": 13005.7413
+      },
+      "cell_counts": {
+        "total": 72592,
+        "dff": 5695,
+        "comb": 66897,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -882.406,
+        "tns_ps": -562649.5,
+        "crit_path_ps": 1532.406,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 0.6526,
+        "fmax_routed_1p15x_ghz": 0.5675,
+        "fmax_routed_1p25x_ghz": 0.5221
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": -434.465,
+        "tns_ps": -267464.344,
+        "crit_path_ps": 1084.465,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 0.9221
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 11.83193,
+        "tt_switching_mw": 0.983557,
+        "tt_leakage_mw": 0.109067,
+        "tt_total_mw": 12.92455,
+        "ss_internal_mw": 9.875654,
+        "ss_switching_mw": 0.745546,
+        "ss_leakage_mw": 1.05597,
+        "ss_total_mw": 11.67717,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "noc_baseline_vc_router",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/noc_baseline_vc_router/spef/noc_baseline_vc_router_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 72592,
+        "dff_count": 5695,
+        "macro_count": 0,
+        "cell_area_um2": 8453.7319,
+        "placed_area_um2": 13005.7414,
+        "die_side_um": 114.0427,
+        "base_l2_um": 0.8466,
+        "nets_annotated": 72947,
+        "max_fanout": 5695,
+        "total_wire_len_um": 79238.7905,
+        "total_wire_cap_ff": 13134.6767,
+        "total_wire_res_kohm": 2104.6603
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/noc_baseline_vc_router",
+        "vcd_size_bytes": 20915313,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 8453.7319,
+          "cell_count_total": 72592,
+          "ss_crit_path_ps": 1532.406,
+          "ss_fmax_spef_ghz": 0.6526,
+          "ss_fmax_routed_1p15x_ghz": 0.5675,
+          "tt_fmax_spef_ghz": 0.9221,
+          "tt_total_power_default_mw": 20.9906
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 8453.7319,
+          "cell_count_total": 72592,
+          "ss_crit_path_ps": 1532.406,
+          "ss_fmax_spef_ghz": 0.6526,
+          "ss_fmax_routed_1p15x_ghz": 0.5675,
+          "tt_fmax_spef_ghz": 0.9221,
+          "tt_total_power_default_mw": 17.50921
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 8453.7319,
+          "cell_count_total": 72592,
+          "ss_crit_path_ps": 1532.406,
+          "ss_fmax_spef_ghz": 0.6526,
+          "ss_fmax_routed_1p15x_ghz": 0.5675,
+          "tt_fmax_spef_ghz": 0.9221,
+          "tt_total_power_default_mw": 16.17086
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 8453.7319,
+          "cell_count_total": 72592,
+          "ss_crit_path_ps": 1532.406,
+          "ss_fmax_spef_ghz": 0.6526,
+          "ss_fmax_routed_1p15x_ghz": 0.5675,
+          "tt_fmax_spef_ghz": 0.9221,
+          "tt_total_power_default_mw": 14.02907
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 8453.7319,
+          "cell_count_total": 72592,
+          "ss_crit_path_ps": 1532.406,
+          "ss_fmax_spef_ghz": 0.6526,
+          "ss_fmax_routed_1p15x_ghz": 0.5675,
+          "tt_fmax_spef_ghz": 0.9221,
+          "tt_total_power_default_mw": 10.5484
+        }
+      ]
+    },
+    "shift2_remapper": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/shift2_remapper/synth/shift2_remapper_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/shift2_remapper/spef/shift2_remapper_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 656.1437,
+        "seq": 852.5655,
+        "sram_macros": 0.0,
+        "total_cell": 1508.7092,
+        "placed_util_0p65": 2321.0911
+      },
+      "cell_counts": {
+        "total": 7986,
+        "dff": 2339,
+        "comb": 5647,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 268.373,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 3.7262,
+        "fmax_routed_1p15x_ghz": 3.2401,
+        "fmax_routed_1p25x_ghz": 2.9809
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "crit_path_ps": 203.38,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 4.9169
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 4.772704,
+        "tt_switching_mw": 0.157226,
+        "tt_leakage_mw": 0.019632,
+        "tt_total_mw": 4.949562,
+        "ss_internal_mw": 4.025347,
+        "ss_switching_mw": 0.122789,
+        "ss_leakage_mw": 0.197991,
+        "ss_total_mw": 4.346126,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "shift2_remapper",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/shift2_remapper/spef/shift2_remapper_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 7986,
+        "dff_count": 2339,
+        "macro_count": 0,
+        "cell_area_um2": 1508.7092,
+        "placed_area_um2": 2321.0911,
+        "die_side_um": 48.1777,
+        "base_l2_um": 1.0782,
+        "nets_annotated": 10216,
+        "max_fanout": 2339,
+        "total_wire_len_um": 13802.0014,
+        "total_wire_cap_ff": 2287.2527,
+        "total_wire_res_kohm": 366.44887
+      },
+      "spef_verification": null,
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/shift2_remapper",
+        "vcd_size_bytes": 5422989,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 1508.7092,
+          "cell_count_total": 7986,
+          "ss_crit_path_ps": 268.373,
+          "ss_fmax_spef_ghz": 3.7262,
+          "ss_fmax_routed_1p15x_ghz": 3.2401,
+          "tt_fmax_spef_ghz": 4.9169,
+          "tt_total_power_default_mw": 5.993471
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 1508.7092,
+          "cell_count_total": 7986,
+          "ss_crit_path_ps": 268.373,
+          "ss_fmax_spef_ghz": 3.7262,
+          "ss_fmax_routed_1p15x_ghz": 3.2401,
+          "tt_fmax_spef_ghz": 4.9169,
+          "tt_total_power_default_mw": 4.997558
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 1508.7092,
+          "cell_count_total": 7986,
+          "ss_crit_path_ps": 268.373,
+          "ss_fmax_spef_ghz": 3.7262,
+          "ss_fmax_routed_1p15x_ghz": 3.2401,
+          "tt_fmax_spef_ghz": 4.9169,
+          "tt_total_power_default_mw": 4.614677
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 1508.7092,
+          "cell_count_total": 7986,
+          "ss_crit_path_ps": 268.373,
+          "ss_fmax_spef_ghz": 3.7262,
+          "ss_fmax_routed_1p15x_ghz": 3.2401,
+          "tt_fmax_spef_ghz": 4.9169,
+          "tt_total_power_default_mw": 4.00194
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 1508.7092,
+          "cell_count_total": 7986,
+          "ss_crit_path_ps": 268.373,
+          "ss_fmax_spef_ghz": 3.7262,
+          "ss_fmax_routed_1p15x_ghz": 3.2401,
+          "tt_fmax_spef_ghz": 4.9169,
+          "tt_total_power_default_mw": 3.006355
+        }
+      ]
+    },
+    "tile_top": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "LVT",
+      "target_clock_ps": 650.0,
+      "netlist_path": "eda/work/suite/tile_top/synth/tile_top_LVT_SS_650ps_asap7.v",
+      "spef_path": "eda/work/suite/tile_top/spef/tile_top_LVT_650ps.spef",
+      "area_um2": {
+        "comb": 10107.1184,
+        "seq": 7204.3425,
+        "sram_macros": 5503.766,
+        "total_cell": 22815.2269,
+        "placed_util_0p65": 35100.3491
+      },
+      "cell_counts": {
+        "total": 116069,
+        "dff": 19765,
+        "comb": 96302,
+        "macros": 2
+      },
+      "area_conservation_diff_pct": 0.0,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -482.313,
+        "tns_ps": -399380.0,
+        "crit_path_ps": 1132.313,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 0.8831,
+        "fmax_routed_1p15x_ghz": 0.768,
+        "fmax_routed_1p25x_ghz": 0.7065
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": -220.106,
+        "tns_ps": -42390.508,
+        "crit_path_ps": 870.106,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 1.1493
+      },
+      "power_vcd_mw": {
+        "vcd_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 81.60343,
+        "tt_switching_mw": 20.62769,
+        "tt_leakage_mw": 0.488035,
+        "tt_total_mw": 102.7192,
+        "ss_internal_mw": 69.56998,
+        "ss_switching_mw": 15.7448,
+        "ss_leakage_mw": 2.508044,
+        "ss_total_mw": 87.82282,
+        "sram_dynamic_mw": 8.34725,
+        "sram_leakage_mw": 0.2578
+      },
+      "spef_summary": {
+        "module": "tile_top",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/suite/tile_top/spef/tile_top_LVT_650ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 116069,
+        "dff_count": 19765,
+        "macro_count": 2,
+        "cell_area_um2": 22815.2269,
+        "placed_area_um2": 35100.3491,
+        "die_side_um": 187.3509,
+        "base_l2_um": 1.0998,
+        "nets_annotated": 121264,
+        "max_fanout": 19767,
+        "total_wire_len_um": 165893.4086,
+        "total_wire_cap_ff": 27499.6528,
+        "total_wire_res_kohm": 4406.5571
+      },
+      "spef_verification": {
+        "ss_crit_no_spef_ps": 1103.065,
+        "ss_crit_with_spef_ps": 1132.313,
+        "spef_delay_shift_ps": 29.248,
+        "spef_delay_shift_pct": 2.652,
+        "spef_shifted_realistically": true
+      },
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/tile_top",
+        "vcd_size_bytes": 112861844,
+        "vcd_kept": false,
+        "stim_source": "artifacts/workloads/vcd_vectors.npz",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": null,
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 22815.2269,
+          "cell_count_total": 116069,
+          "ss_crit_path_ps": 1132.313,
+          "ss_fmax_spef_ghz": 0.8831,
+          "ss_fmax_routed_1p15x_ghz": 0.768,
+          "tt_fmax_spef_ghz": 1.1493,
+          "tt_total_power_default_mw": 104.2134
+        },
+        {
+          "target_clock_ps": 600.0,
+          "area_total_cell_um2": 22815.2269,
+          "cell_count_total": 116069,
+          "ss_crit_path_ps": 1132.313,
+          "ss_fmax_spef_ghz": 0.8831,
+          "ss_fmax_routed_1p15x_ghz": 0.768,
+          "tt_fmax_spef_ghz": 1.1493,
+          "tt_total_power_default_mw": 86.92847
+        },
+        {
+          "target_clock_ps": 650.0,
+          "area_total_cell_um2": 22815.2269,
+          "cell_count_total": 116069,
+          "ss_crit_path_ps": 1132.313,
+          "ss_fmax_spef_ghz": 0.8831,
+          "ss_fmax_routed_1p15x_ghz": 0.768,
+          "tt_fmax_spef_ghz": 1.1493,
+          "tt_total_power_default_mw": 80.27177
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 22815.2269,
+          "cell_count_total": 116069,
+          "ss_crit_path_ps": 1132.313,
+          "ss_fmax_spef_ghz": 0.8831,
+          "ss_fmax_routed_1p15x_ghz": 0.768,
+          "tt_fmax_spef_ghz": 1.1493,
+          "tt_total_power_default_mw": 69.63141
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 22812.1068,
+          "cell_count_total": 116069,
+          "ss_crit_path_ps": 1160.204,
+          "ss_fmax_spef_ghz": 0.8619,
+          "ss_fmax_routed_1p15x_ghz": 0.7495,
+          "tt_fmax_spef_ghz": 1.1333,
+          "tt_total_power_default_mw": 52.34538
+        }
+      ]
+    }
+  }
+}
