@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T08:04:52.761953+00:00",
+  "blender_version": "4.5.16 LTS",
+  "cycles_backend": "METAL_GPU",
+  "samples": 72,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "render_wall_time_sec": 9.95,
+  "geometry_meta": {
+    "scale_mm_per_blender_unit": 10.0,
+    "rdl_mm": [
+      68.0,
+      47.947
+    ],
+    "logic_die_mm": 15.6525,
+    "base_die_mm": 16.7332,
+    "hbm_stack_mm": [
+      11.0,
+      11.0
+    ],
+    "hbm_keepout_mm": 2.65,
+    "hbm_dram_tiers": 8,
+    "dlc_microfins_count": 26
+  },
+  "mesh_qa": {
+    "mesh_object_count": 42,
+    "total_polygons": 23428,
+    "inverted_normals_count": 0,
+    "inverted_normals_objects": [],
+    "non_manifold_edges_count": 0,
+    "coplanar_z_fighting_overlap_count": 0,
+    "coplanar_z_fighting_pairs": [],
+    "mesh_qa_pass": true
+  },
+  "outputs": [
+    "reports/figures/fig00_chongming1_3p5d_exploded_3d.png",
+    "reports/figures/fig00_chongming1_3p5d_ortho_cutaway.png"
+  ]
+}

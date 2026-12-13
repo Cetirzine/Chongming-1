@@ -1,0 +1,368 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T08:06:02.457114+00:00",
+  "tool_versions": {
+    "gdstk": "1.0.2",
+    "klayout": "0.30.14"
+  },
+  "source_ledgers": {
+    "verified_facts_for_viz": "artifacts/verif/verified_facts_for_viz.json",
+    "pdk_manifest": "artifacts/eda/pdk_manifest.json",
+    "arch_spec": "config/arch_spec.json",
+    "process_params": "config/process_params.json",
+    "asap7_stdcell_gds": ".eda_tools/repos/OpenROAD-flow-scripts/flow/platforms/asap7/gds/asap7sc7p5t_28_R_220121a.gds",
+    "fakeram7_lef": ".eda_tools/repos/OpenROAD-flow-scripts/flow/platforms/asap7/lef/fakeram7_256x256.lef"
+  },
+  "layouts": {
+    "tile_top": {
+      "gds_path": "artifacts/layout/tile_top.gds",
+      "expected_width_um": 187.7891,
+      "expected_height_um": 187.7891,
+      "expected_area_um2": 35264.7442,
+      "asap7_row_height_um": 0.27,
+      "stdcell_templates_used": 10,
+      "stdcell_instances_placed": 107964,
+      "sram_macros_placed": 2,
+      "sram_macro_each_um": [
+        82.7634,
+        33.25
+      ],
+      "sram_macro_total_area_um2": 5503.766,
+      "hybrid_bond_pitch_um": 6.0,
+      "hybrid_bond_pads_placed": 900,
+      "subblocks": [
+        {
+          "module": "mx_bdpu_lane",
+          "bbox_um": [
+            2.8,
+            2.6,
+            107.4927,
+            82.25
+          ],
+          "area_um2": 8338.773,
+          "target_placed_area_um2": 8338.773,
+          "asap7_rows": 295,
+          "stdcell_instances_in_gds": 32340
+        },
+        {
+          "module": "sr_philox",
+          "bbox_um": [
+            109.2967,
+            2.6,
+            184.9891,
+            82.25
+          ],
+          "area_um2": 6028.8973,
+          "target_placed_area_um2": 6028.8973,
+          "asap7_rows": 295,
+          "stdcell_instances_in_gds": 23226
+        },
+        {
+          "module": "fwht32_unit",
+          "bbox_um": [
+            2.8,
+            83.75,
+            74.1715,
+            150.17
+          ],
+          "area_um2": 4740.4963,
+          "target_placed_area_um2": 4740.4963,
+          "asap7_rows": 246,
+          "stdcell_instances_in_gds": 18450
+        },
+        {
+          "module": "tt_noc_router",
+          "bbox_um": [
+            75.5106,
+            83.75,
+            130.0965,
+            150.17
+          ],
+          "area_um2": 3625.5974,
+          "target_placed_area_um2": 3625.5974,
+          "asap7_rows": 246,
+          "stdcell_instances_in_gds": 17466
+        },
+        {
+          "module": "shift2_remapper",
+          "bbox_um": [
+            131.4355,
+            83.75,
+            166.3812,
+            150.17
+          ],
+          "area_um2": 2321.0911,
+          "target_placed_area_um2": 2321.0911,
+          "asap7_rows": 246,
+          "stdcell_instances_in_gds": 11070
+        },
+        {
+          "module": "bpd_gr_lane",
+          "bbox_um": [
+            167.7202,
+            83.75,
+            184.9891,
+            150.17
+          ],
+          "area_um2": 1146.9974,
+          "target_placed_area_um2": 1146.9974,
+          "asap7_rows": 246,
+          "stdcell_instances_in_gds": 5412
+        }
+      ],
+      "sram_boxes_um": [
+        [
+          2.8,
+          151.9391,
+          85.5634,
+          185.1891
+        ],
+        [
+          102.2257,
+          151.9391,
+          184.9891,
+          185.1891
+        ]
+      ],
+      "drc": {
+        "gds_path": "artifacts/layout/tile_top.gds",
+        "top_cell": "tile_top",
+        "klayout_dbu_um": 0.00025,
+        "expected_width_um": 187.7891,
+        "measured_width_um": 187.789,
+        "width_err_pct": 5.3e-05,
+        "expected_height_um": 187.7891,
+        "measured_height_um": 187.789,
+        "height_err_pct": 5.3e-05,
+        "gdstk_bbox_um": [
+          187.789,
+          187.789
+        ],
+        "dimension_pass": true,
+        "drc_block_count": 8,
+        "klayout_overlap_area_um2": 0.0,
+        "pairwise_overlap_count": 0,
+        "outside_die_area_um2": 0.0,
+        "zero_overlap_pass": true,
+        "drc_pass": true
+      }
+    },
+    "compute_chiplet_245mm2": {
+      "gds_path": "artifacts/layout/compute_chiplet_245mm2.gds",
+      "expected_width_um": 15652.4758,
+      "expected_height_um": 15652.4758,
+      "expected_area_mm2": 245.0,
+      "pdn_seal_ring_area_mm2": 24.5,
+      "active_cores_placed": 32,
+      "spare_cores_placed": 4,
+      "physical_cores_placed": 36,
+      "hybrid_bond_pitch_um": 6.0,
+      "core_size_um": [
+        2234.87,
+        2304.87
+      ],
+      "drc": {
+        "gds_path": "artifacts/layout/compute_chiplet_245mm2.gds",
+        "top_cell": "compute_chiplet_245mm2",
+        "klayout_dbu_um": 0.001,
+        "expected_width_um": 15652.4758,
+        "measured_width_um": 15652.476,
+        "width_err_pct": 1e-06,
+        "expected_height_um": 15652.4758,
+        "measured_height_um": 15652.476,
+        "height_err_pct": 1e-06,
+        "gdstk_bbox_um": [
+          15652.476,
+          15652.476
+        ],
+        "dimension_pass": true,
+        "drc_block_count": 37,
+        "klayout_overlap_area_um2": 0.0,
+        "pairwise_overlap_count": 0,
+        "outside_die_area_um2": 0.0,
+        "zero_overlap_pass": true,
+        "drc_pass": true
+      }
+    },
+    "base_die_14nm_280mm2": {
+      "gds_path": "artifacts/layout/base_die_14nm_280mm2.gds",
+      "expected_width_um": 16733.2005,
+      "expected_height_um": 16733.2005,
+      "expected_area_mm2": 280.0,
+      "sram_banks_placed": 64,
+      "sram_array_area_mm2": 102.4,
+      "fabric_noc_bpd_area_mm2": 12.7854,
+      "phy_ucie_serdes_area_mm2": 75.0,
+      "coarse_tsv_area_mm2": 11.2,
+      "drc": {
+        "gds_path": "artifacts/layout/base_die_14nm_280mm2.gds",
+        "top_cell": "base_die_14nm_280mm2",
+        "klayout_dbu_um": 0.001,
+        "expected_width_um": 16733.2005,
+        "measured_width_um": 16733.201,
+        "width_err_pct": 3e-06,
+        "expected_height_um": 16733.2005,
+        "measured_height_um": 16733.201,
+        "height_err_pct": 3e-06,
+        "gdstk_bbox_um": [
+          16733.201,
+          16733.201
+        ],
+        "dimension_pass": true,
+        "drc_block_count": 75,
+        "klayout_overlap_area_um2": 0.0,
+        "pairwise_overlap_count": 0,
+        "outside_die_area_um2": 0.0,
+        "zero_overlap_pass": true,
+        "drc_pass": true
+      }
+    },
+    "chongming1_package_3p5d": {
+      "gds_path": "artifacts/layout/chongming1_package_3p5d.gds",
+      "expected_width_um": 68000.0,
+      "expected_height_um": 47947.0588,
+      "expected_area_mm2": 3260.4,
+      "reticle_multiple": 3.8,
+      "base_boxes_mm": [
+        [
+          16.5668,
+          6.5403,
+          33.3,
+          23.2735
+        ],
+        [
+          34.7,
+          6.5403,
+          51.4332,
+          23.2735
+        ],
+        [
+          16.5668,
+          24.6735,
+          33.3,
+          41.4067
+        ],
+        [
+          34.7,
+          24.6735,
+          51.4332,
+          41.4067
+        ]
+      ],
+      "logic_boxes_mm": [
+        [
+          17.1072,
+          7.0807,
+          32.7596,
+          22.7332
+        ],
+        [
+          35.2404,
+          7.0807,
+          50.8928,
+          22.7332
+        ],
+        [
+          17.1072,
+          25.2139,
+          32.7596,
+          40.8664
+        ],
+        [
+          35.2404,
+          25.2139,
+          50.8928,
+          40.8664
+        ]
+      ],
+      "hbm_boxes_mm": [
+        [
+          2.9168,
+          9.4069,
+          13.9168,
+          20.4069
+        ],
+        [
+          2.9168,
+          27.5401,
+          13.9168,
+          38.5401
+        ],
+        [
+          54.0832,
+          9.4069,
+          65.0832,
+          20.4069
+        ],
+        [
+          54.0832,
+          27.5401,
+          65.0832,
+          38.5401
+        ]
+      ],
+      "bridge_boxes_mm": [
+        [
+          32.0,
+          11.9069,
+          36.0,
+          17.9069
+        ],
+        [
+          32.0,
+          30.0401,
+          36.0,
+          36.0401
+        ],
+        [
+          21.9334,
+          21.9735,
+          27.9334,
+          25.9735
+        ],
+        [
+          40.0666,
+          21.9735,
+          46.0666,
+          25.9735
+        ]
+      ],
+      "designed_hbm_keepout_mm": 2.65,
+      "required_min_keepout_mm": 2.5,
+      "drc": {
+        "gds_path": "artifacts/layout/chongming1_package_3p5d.gds",
+        "top_cell": "chongming1_package_3p5d",
+        "klayout_dbu_um": 0.001,
+        "expected_width_um": 68000.0,
+        "measured_width_um": 68000.0,
+        "width_err_pct": 0.0,
+        "expected_height_um": 47947.0588,
+        "measured_height_um": 47947.059,
+        "height_err_pct": 0.0,
+        "gdstk_bbox_um": [
+          68000.0,
+          47947.059
+        ],
+        "dimension_pass": true,
+        "drc_block_count": 8,
+        "klayout_overlap_area_um2": 0.0,
+        "pairwise_overlap_count": 0,
+        "outside_die_area_um2": 0.0,
+        "zero_overlap_pass": true,
+        "hbm_stacks_detected": 4,
+        "compute_stacks_detected": 4,
+        "required_min_hbm_keepout_mm": 2.5,
+        "measured_min_base_to_hbm_keepout_mm": 2.65,
+        "measured_min_logic_to_hbm_keepout_mm": 3.1904,
+        "klayout_separation_violations": 0,
+        "hbm_keepout_pass": true,
+        "drc_pass": true
+      }
+    }
+  },
+  "rendered_plates": [
+    "reports/figures/gds_tile_top_plate.png",
+    "reports/figures/gds_package_floorplan_plate.png"
+  ],
+  "all_drc_pass": true
+}

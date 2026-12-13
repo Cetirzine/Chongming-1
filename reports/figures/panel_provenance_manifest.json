@@ -1,0 +1,653 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T08:06:05.761455+00:00",
+  "frozen_baseline_tag": "v0.1.0-frozen",
+  "frozen_commit_sha": "e5d0d6811b18fab2aec550c6667d68c8ce2ee1a7",
+  "typography_policy": {
+    "cjk_font": "FandolSong (GB Songti)",
+    "latin_font": "Times New Roman",
+    "pdf_fonttype": 42,
+    "mixed_cjk_mathtext": false
+  },
+  "panel_count": 22,
+  "panels": [
+    {
+      "figure_id": "fig00_chongming1_3p5d_exploded_3d",
+      "panel_id": "hero_iso",
+      "script_relpath": "src/viz/render_3d_package_blender.py",
+      "script_sha256": "a4eff1ea0cbf6aa6acf72bfa4d5b061936e5cabf30c40d23403b6d6957538621",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "config/arch_spec.json",
+        "config/process_params.json",
+        "artifacts/layout/gds_drc_report.json"
+      ],
+      "input_sha256s": {
+        "config/arch_spec.json": "0e5ac7d3c1088148dabb2a6c7cf2b71dd8488a6fddb9d6596baa3c8e186f0aa4",
+        "config/process_params.json": "ddad011727ad8992523ff9ba67dfd09c3d436df46ed6ca6f6808a7b4721d7f45",
+        "artifacts/layout/gds_drc_report.json": "5f41e720abbb56f80fa4d6fea3d1c4e11d46064613c8069a383aa09c23bb7a1d"
+      },
+      "run_id_or_engine_version": "Blender 4.5.16 LTS Cycles (METAL_GPU)",
+      "structure_chain_pose_or_frame_ids": "Cam_Iso_Exploded (1920x1080, 72 spp)",
+      "evidence_tier": "3d_cad_mesh_qa_verified",
+      "denominator_and_exclusions": "7 physical package tiers from BGA balls to DLC microfin cold plate; 0 inverted normals, 0 z-fighting overlaps",
+      "aggregation_method": "Exact 10 mm/unit physical CAD assembly directly matching verified GDSII footprints",
+      "reported_values": {
+        "scale_mm_per_blender_unit": 10.0,
+        "rdl_mm": [
+          68.0,
+          47.947
+        ],
+        "logic_die_mm": 15.6525,
+        "base_die_mm": 16.7332,
+        "hbm_stack_mm": [
+          11.0,
+          11.0
+        ],
+        "hbm_keepout_mm": 2.65,
+        "hbm_dram_tiers": 8,
+        "dlc_microfins_count": 26
+      },
+      "units": "mm, count",
+      "mandatory_caveat": "Vertical Z-spacing is exploded for architectural clarity; X-Y die footprints and 2.65 mm HBM3 lateral keepout are 1:1 to scale."
+    },
+    {
+      "figure_id": "fig00_chongming1_3p5d_ortho_cutaway",
+      "panel_id": "ortho_side",
+      "script_relpath": "src/viz/render_3d_package_blender.py",
+      "script_sha256": "a4eff1ea0cbf6aa6acf72bfa4d5b061936e5cabf30c40d23403b6d6957538621",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "config/arch_spec.json",
+        "config/process_params.json",
+        "artifacts/layout/gds_drc_report.json"
+      ],
+      "input_sha256s": {
+        "config/arch_spec.json": "0e5ac7d3c1088148dabb2a6c7cf2b71dd8488a6fddb9d6596baa3c8e186f0aa4",
+        "config/process_params.json": "ddad011727ad8992523ff9ba67dfd09c3d436df46ed6ca6f6808a7b4721d7f45",
+        "artifacts/layout/gds_drc_report.json": "5f41e720abbb56f80fa4d6fea3d1c4e11d46064613c8069a383aa09c23bb7a1d"
+      },
+      "run_id_or_engine_version": "Blender 4.5.16 LTS Cycles (METAL_GPU)",
+      "structure_chain_pose_or_frame_ids": "Cam_Ortho_Cutaway (1920x1080, 72 spp)",
+      "evidence_tier": "3d_cad_mesh_qa_verified",
+      "denominator_and_exclusions": "Side orthographic elevation illustrating vertical heat path and >=2.50 mm HBM3 keepout",
+      "aggregation_method": "Orthographic projection of identical verified 3D CAD assembly",
+      "reported_values": {
+        "hbm_keepout_mm": 2.65,
+        "inverted_normals_count": 0,
+        "z_fighting_overlaps": 0
+      },
+      "units": "mm, count",
+      "mandatory_caveat": "Vertical Z-spacing is exploded to expose Cu-Cu hybrid-bond pillars and DLC microfins."
+    },
+    {
+      "figure_id": "fig01_architecture_and_gds",
+      "panel_id": "a",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "reports/figures/fig00_chongming1_3p5d_exploded_3d.png",
+        "artifacts/layout/blender_3d_qa.json",
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "reports/figures/fig00_chongming1_3p5d_exploded_3d.png": "645a93fa6eed6569effdb8e4f8d3b5ebc2f4a89b5f86cff247ddf9671e63be75",
+        "artifacts/layout/blender_3d_qa.json": "e877253d5a7951670e113cffb6bb688d052efc6085d6226d1f42a450cb0157d0",
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "Blender 4.5.16 LTS (METAL_GPU)",
+      "structure_chain_pose_or_frame_ids": "Cam_Iso_Exploded (1920x1080, 72 spp, 7-tier 3.5D stack)",
+      "evidence_tier": "post_eda_opensta_sealed + 3d_cad_verified",
+      "denominator_and_exclusions": "4x[1-on-1] P0 4-HBM package at OpenSTA LVT SS 1.15x routed 1.0282 GHz; pre-RTL 1.50 GHz excluded from headline metrics",
+      "aggregation_method": "Physical CAD dimensions from arch_spec/process_params coupled with sealed post-EDA TFLOPS/TDP",
+      "reported_values": {
+        "f_op_ss_1p15x_ghz": 1.0282,
+        "mxfp4_dense_tflops": 2156.29,
+        "mxfp8_mxfp6_tflops": 1078.15,
+        "bf16_tflops": 539.07,
+        "package_tdp_w": 639.83
+      },
+      "units": "GHz, TFLOPS, W, mm",
+      "mandatory_caveat": "All headline TFLOPS (2,156.29 MXFP4 dense, 1,078.15 MXFP8/MXFP6, 539.07 BF16) and TDP (639.83 W) are dynamically coupled to the real post-synthesis OpenSTA LVT SS (0.63V, 100C) 1.15x-routed clock of 1.0282 GHz (0.8226 GHz conservative), NEVER the pre-RTL 1.50 GHz target."
+    },
+    {
+      "figure_id": "fig01_architecture_and_gds",
+      "panel_id": "b",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/layout/chongming1_package_3p5d.gds",
+        "artifacts/layout/gds_drc_report.json"
+      ],
+      "input_sha256s": {
+        "artifacts/layout/chongming1_package_3p5d.gds": "1f8648f70fd79dd512ad8c81421b9f6277020198430a03dcc9c81429a18a3cda",
+        "artifacts/layout/gds_drc_report.json": "5f41e720abbb56f80fa4d6fea3d1c4e11d46064613c8069a383aa09c23bb7a1d"
+      },
+      "run_id_or_engine_version": "gdstk 1.0.2 + klayout 0.30.14",
+      "structure_chain_pose_or_frame_ids": "chongming1_package_3p5d top cell (3.8x reticle XDFOI-B)",
+      "evidence_tier": "gdsii_klayout_drc_verified",
+      "denominator_and_exclusions": "All 4 stacked base/logic dies + 4 lateral 8-Hi HBM3 stacks + 4 Si-bridges; zero overlaps",
+      "aggregation_method": "Exact GDSII bounding-box & klayout.db Region separation_check",
+      "reported_values": {
+        "interposer_mm": [
+          68.0,
+          47.947
+        ],
+        "min_base_to_hbm_keepout_mm": 2.65,
+        "pairwise_overlaps": 0
+      },
+      "units": "mm, count",
+      "mandatory_caveat": "Conservative XDFOI-B reticle cap (3.5x) flags P0 3.8x RDL as nominal-process-dependent."
+    },
+    {
+      "figure_id": "fig01_architecture_and_gds",
+      "panel_id": "c",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/layout/tile_top.gds",
+        "artifacts/layout/gds_drc_report.json",
+        "artifacts/eda/tile_ppa_asap7.json"
+      ],
+      "input_sha256s": {
+        "artifacts/layout/tile_top.gds": "848283d6e1aeca216e7aba7459712302893030059f974c101c1c7b24730c180a",
+        "artifacts/layout/gds_drc_report.json": "5f41e720abbb56f80fa4d6fea3d1c4e11d46064613c8069a383aa09c23bb7a1d",
+        "artifacts/eda/tile_ppa_asap7.json": "9f50aea7e93c0473f2a4f072225fcdebb2f59445f86ec4ae4e0577e6a62c29a2"
+      },
+      "run_id_or_engine_version": "ASAP7_75t_28 + gdstk 1.0.2",
+      "structure_chain_pose_or_frame_ids": "tile_top (0.270 um row height, 6 logic sub-blocks + 2x fakeram7_256x256)",
+      "evidence_tier": "gdsii_klayout_drc_verified + post_eda_opensta_sealed",
+      "denominator_and_exclusions": "0.65 placed utilization across 6 synthesized sub-blocks plus 2x 2,751.883 um^2 SRAM macros",
+      "aggregation_method": "Exact placed_util_0p65 sub-block scaling snapped to 0.270 um ASAP7 rows",
+      "reported_values": {
+        "tile_side_um": 187.7891,
+        "tile_area_um2": 35264.7442,
+        "stdcell_instances_in_gds": 107964,
+        "pairwise_overlaps": 0
+      },
+      "units": "um, um^2, count",
+      "mandatory_caveat": "Representative hierarchical stdcell placement at 0.65 util matching exact OpenSTA/Yosys synthesized sub-block areas; not full detailed-routed GDS."
+    },
+    {
+      "figure_id": "fig01_architecture_and_gds",
+      "panel_id": "d",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json",
+        "artifacts/layout/gds_drc_report.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0",
+        "artifacts/layout/gds_drc_report.json": "5f41e720abbb56f80fa4d6fea3d1c4e11d46064613c8069a383aa09c23bb7a1d"
+      },
+      "run_id_or_engine_version": "Verilator 5.055 + SBY 0.71 + EQY 0.71 + OpenSTA 3.2.0 + klayout 0.30.14",
+      "structure_chain_pose_or_frame_ids": "V-0..V-5 campaign gate matrix (commit e5d0d68)",
+      "evidence_tier": "independent_verifier_sealed",
+      "denominator_and_exclusions": "Zero skipped tests across pytest/cocotb/SBY/EQY/DRC",
+      "aggregation_method": "Direct pass-count ratio across all 7 independent verification gates",
+      "reported_values": {
+        "cocotb_vectors_and_cycles": 122400,
+        "sby_passed": "8/8",
+        "eqy_passed": "6/6",
+        "vcd_coverage_pct": 100.0,
+        "gds_all_drc_pass": true
+      },
+      "units": "count, %",
+      "mandatory_caveat": "EQY formal gate-level LEC proved on 6 control/datapath/macro modules; arithmetic datapaths verified via 122,400-vector cocotb bit-exact checks and SBY formal properties."
+    },
+    {
+      "figure_id": "fig02_duv_yield_cost_pareto",
+      "panel_id": "a",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/physics/yield_sweep.tsv"
+      ],
+      "input_sha256s": {
+        "artifacts/physics/yield_sweep.tsv": "2e7029fbf763f98c33978533977d5034f5cd64510707c256221578e77344e5c5"
+      },
+      "run_id_or_engine_version": "src.physics.yield_cost_model (Chiplet-Actuary calibrated)",
+      "structure_chain_pose_or_frame_ids": "N in {1,2,4,6,8,12,16}, nominal corner, S=2, CoW_1on1_KGS, 4-HBM",
+      "evidence_tier": "layer1_physics_calibrated_model",
+      "denominator_and_exclusions": "128 active cores fixed across all N; N=1 exceeds 858 mm^2 reticle limit",
+      "aggregation_method": "Exact Chiplet-Actuary NB yield + CoW KGS + XDFOI-B BOM sweep",
+      "reported_values": {
+        "n4_14nm_base_bom_usd": 1628.97,
+        "n4_7nm_base_bom_usd": 1872.25,
+        "n4_7nm_kgd_yield_pct": 93.113
+      },
+      "units": "USD, %",
+      "mandatory_caveat": "N=1 monolithic die (864.7 mm^2) violates single-reticle exposure ceiling (858 mm^2)."
+    },
+    {
+      "figure_id": "fig02_duv_yield_cost_pareto",
+      "panel_id": "b",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json",
+        "artifacts/physics/yield_sweep.tsv"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0",
+        "artifacts/physics/yield_sweep.tsv": "2e7029fbf763f98c33978533977d5034f5cd64510707c256221578e77344e5c5"
+      },
+      "run_id_or_engine_version": "src.physics.ppa_aggregator post_eda_sealed",
+      "structure_chain_pose_or_frame_ids": "cons/nom/opt DUV corners for P0, 7nm-Base ablation, and Ascend 910C",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "Both fixed-nominal 910C (27.68) and same-corner DUV 910C (20.25/27.68/34.53) plotted explicitly",
+      "aggregation_method": "Good shipped packages per 300 mm SMIC 7nm DUV wafer including 2.5D attach loss",
+      "reported_values": {
+        "cm1_p0_pkgs_per_wafer": [
+          43.653,
+          49.207,
+          52.617
+        ],
+        "ascend_910c_same_corner": [
+          20.253,
+          27.684,
+          34.529
+        ],
+        "ascend_910c_nominal_ref": 27.684,
+        "cm1_7nm_base_ablation": [
+          17.834,
+          21.165,
+          23.556
+        ]
+      },
+      "units": "packages / 300mm 7nm wafer",
+      "mandatory_caveat": "When plotting wafer productivity across DUV corners, report exact pkgs/wafer (43.653 cons, 49.207 nom, 52.617 opt) and state whether the Ascend 910C reference line is Nominal (27.684) or same-corner DUV (20.253 / 27.684 / 34.529); also note that conservative XDFOI-B reticle cap (3.5x) flags P0's 3.8x RDL as nominal-process-dependent."
+    },
+    {
+      "figure_id": "fig02_duv_yield_cost_pareto",
+      "panel_id": "c",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "src.physics.ppa_aggregator post_eda_sealed",
+      "structure_chain_pose_or_frame_ids": "P0 (cons/nom/opt) and P1 (nom) 6-component BOM stacks",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "Exact 6-item Chiplet-Actuary chip-last package BOM; excludes board/chassis/cooling",
+      "aggregation_method": "Additive itemized BOM with exact sum verification (0.00 USD conservation error)",
+      "reported_values": {
+        "p0_nom_bom_usd": 1628.97,
+        "p1_nom_bom_usd": 2237.43,
+        "p0_nom_hbm_usd": 740.0
+      },
+      "units": "USD",
+      "mandatory_caveat": "CXMT HBM3 KGD stacks account for 45% (P0) to 50% (P1) of total package BOM at nominal corner."
+    },
+    {
+      "figure_id": "fig02_duv_yield_cost_pareto",
+      "panel_id": "d",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "config/process_params.json",
+        "config/arch_spec.json"
+      ],
+      "input_sha256s": {
+        "config/process_params.json": "ddad011727ad8992523ff9ba67dfd09c3d436df46ed6ca6f6808a7b4721d7f45",
+        "config/arch_spec.json": "0e5ac7d3c1088148dabb2a6c7cf2b71dd8488a6fddb9d6596baa3c8e186f0aa4"
+      },
+      "run_id_or_engine_version": "src.physics.yield_cost_model.harvested_logic_die_yield",
+      "structure_chain_pose_or_frame_ids": "245 mm^2 Logic-TOP die, alpha=6.0, S in {0,1,2}, D0 in [0.04, 0.30] /cm^2",
+      "evidence_tier": "layer1_physics_calibrated_model",
+      "denominator_and_exclusions": "Non-redundant shell area = 20% of 245 mm^2 die; 2 independent Shift-k quadrants",
+      "aggregation_method": "Exact binomial quadrant harvesting over Stapper Negative Binomial core yield",
+      "reported_values": {
+        "nominal_d0_s0_pct": 70.813,
+        "nominal_d0_s2_pct": 93.113,
+        "nominal_recovery_pp": 22.3
+      },
+      "units": "%, defects/cm^2",
+      "mandatory_caveat": "Evaluated at nominal clustering parameter alpha=6.0; conservative corner uses alpha=4.0 (89.69% KGD)."
+    },
+    {
+      "figure_id": "fig03_asap7_7nm_ppa_and_closure",
+      "panel_id": "a",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json",
+        "artifacts/eda/tile_ppa_asap7.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0",
+        "artifacts/eda/tile_ppa_asap7.json": "9f50aea7e93c0473f2a4f072225fcdebb2f59445f86ec4ae4e0577e6a62c29a2"
+      },
+      "run_id_or_engine_version": "Yosys 0.71 + OpenSTA 3.2.0 (ASAP7_75t_28 LVT/RVT)",
+      "structure_chain_pose_or_frame_ids": "attempt01_rvt_667ps -> attempt02_lvt_650ps -> attempt03_lvt_650ps_sealed",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "SS (0.63V, 100C) 1.15x routed derate on reg2reg critical path; SPEF 1.00x and TT shown as sensitivity bounds",
+      "aggregation_method": "Exact OpenSTA report_checks reg2reg critical path inversion",
+      "reported_values": {
+        "attempt01_tile_top_ghz": 0.2277,
+        "attempt02_tile_top_ghz": 0.768,
+        "attempt03_tile_top_ghz": 1.0282,
+        "speedup_x": 4.5156
+      },
+      "units": "GHz, ratio",
+      "mandatory_caveat": "All headline TFLOPS (2,156.29 MXFP4 dense, 1,078.15 MXFP8/MXFP6, 539.07 BF16) and TDP (639.83 W) are dynamically coupled to the real post-synthesis OpenSTA LVT SS (0.63V, 100C) 1.15x-routed clock of 1.0282 GHz (0.8226 GHz conservative), NEVER the pre-RTL 1.50 GHz target."
+    },
+    {
+      "figure_id": "fig03_asap7_7nm_ppa_and_closure",
+      "panel_id": "b",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json",
+        "artifacts/eda/tile_ppa_asap7.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0",
+        "artifacts/eda/tile_ppa_asap7.json": "9f50aea7e93c0473f2a4f072225fcdebb2f59445f86ec4ae4e0577e6a62c29a2"
+      },
+      "run_id_or_engine_version": "Yosys+ABC 5-point clock sweep (500, 600, 650, 750, 1000 ps)",
+      "structure_chain_pose_or_frame_ids": "tile_top, bf16_baseline_lane, mx_bdpu_lane, fwht32_unit",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "TT default switching power (mW) vs SS 1.15x routed Fmax (GHz)",
+      "aggregation_method": "Direct 5-point synthesis sweep records",
+      "reported_values": {
+        "tile_top_650ps_ss_1p15x_ghz": 1.0282,
+        "tile_top_650ps_tt_vcd_mw": 103.2218
+      },
+      "units": "GHz, mW, ps",
+      "mandatory_caveat": "Default OpenSTA toggle activity used across the 5-point sweep; 650 ps nominal sign-off separately verified with 100% VCD coverage."
+    },
+    {
+      "figure_id": "fig03_asap7_7nm_ppa_and_closure",
+      "panel_id": "c",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "OpenSTA 3.2.0 VCD-annotated power & placed area (0.65 util)",
+      "structure_chain_pose_or_frame_ids": "Amortized mx_bdpu_lane + 1/32(fwht32 + sr_philox) vs bf16_baseline_lane",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "Both architectural dual-sublane (128 FLOP/cyc) and canonical single-block RTL (64 FLOP/cyc) reported side-by-side",
+      "aggregation_method": "Amortized placed area (8,675.32 um^2 vs 11,368.09 um^2) & SS VCD power ratio",
+      "reported_values": {
+        "density_ratio_dual_x": 5.3135,
+        "density_ratio_single_x": 2.6567,
+        "energy_ratio_dual_ss": 0.1687,
+        "energy_ratio_single_ss": 0.3373,
+        "fwht32_amortized_area_pct": 1.708
+      },
+      "units": "ratio, %",
+      "mandatory_caveat": "Dual-sublane 5.31x reflects Charter Section 1.3 MXFP4 2x throughput per lane; single-block RTL achieves 2.66x >= 2.20x independently."
+    },
+    {
+      "figure_id": "fig03_asap7_7nm_ppa_and_closure",
+      "panel_id": "d",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "OpenSTA 3.2.0 ASAP7 LVT 650 ps sign-off",
+      "structure_chain_pose_or_frame_ids": "tt_noc_router vs noc_baseline_vc_router (5-port 64b canonical)",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "Normalized to 4-VC wormhole router baseline = 1.00x",
+      "aggregation_method": "Direct ratio of ASAP7 placed area, cell count, SS 1.15x Fmax, and SS VCD power",
+      "reported_values": {
+        "area_reduction_pct": 72.12,
+        "cell_reduction_pct": 78.85,
+        "fmax_speedup_x": 2.4058,
+        "power_reduction_ss_pct": 14.37
+      },
+      "units": "ratio, %, um^2, GHz, mW",
+      "mandatory_caveat": "TT-NoC relies on compile-time static schedule for Plane A bulk transfers; Plane B bounded credit plane handles dynamic control traffic."
+    },
+    {
+      "figure_id": "fig04_thermal_3d_checkerboard",
+      "panel_id": "a",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/physics/thermal_map.npz",
+        "artifacts/physics/thermal_ablation.json"
+      ],
+      "input_sha256s": {
+        "artifacts/physics/thermal_map.npz": "6f2af362cdd872a7d0e582fdc802d98f0eceb05c9c99a9b096b210f192b83d54",
+        "artifacts/physics/thermal_ablation.json": "57ef50ed9899051be8fbc81a63c5eb66092a3edf8f8f45c0e80a9042295b51e4"
+      },
+      "run_id_or_engine_version": "src.physics.thermal_3d_solver (24x24 3D RC FDM + nonlinear leakage)",
+      "structure_chain_pose_or_frame_ids": "static_checkerboard_cu_pillars_t_top_c, naive_hot_on_hot_t_top_c, illegal_logic_on_logic_t_bot_c",
+      "evidence_tier": "layer1_3d_electrothermal_fdm",
+      "denominator_and_exclusions": "Pre-RTL 169 W/die stress-test reference; unified 58-110 C color scale; energy balance err <2e-14",
+      "aggregation_method": "24x24 spatial steady-state nodal temperature maps after iterative leakage convergence",
+      "reported_values": {
+        "checkerboard_peak_c": 71.409,
+        "hot_on_hot_peak_c": 87.766,
+        "delta_t_c": 16.357,
+        "illegal_logic_on_logic_bot_peak_c": 108.901
+      },
+      "units": "degC",
+      "mandatory_caveat": "Spatial ablation uses nominal stress-test power (169 W/die); sealed post-EDA P0/P1 temperatures appear in panel (b)."
+    },
+    {
+      "figure_id": "fig04_thermal_3d_checkerboard",
+      "panel_id": "b",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "src.physics.ppa_aggregator post_eda_sealed (coupled 3D thermal)",
+      "structure_chain_pose_or_frame_ids": "P0 (4-HBM) & P1 (6-HBM) across conservative/nominal/optimistic corners",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "Direct-to-Chip Liquid Cold Plate (DLC) baseline; ceilings 95/105/85 C",
+      "aggregation_method": "Coupled electro-thermal convergence at OpenSTA 1.0282 GHz (0.8226 GHz cons)",
+      "reported_values": {
+        "p0_nom_logic_base_hbm_c": [
+          60.269,
+          60.41,
+          52.089
+        ],
+        "p1_nom_logic_base_hbm_c": [
+          60.876,
+          61.071,
+          52.157
+        ]
+      },
+      "units": "degC",
+      "mandatory_caveat": "Assumes Direct-to-Chip Liquid Cold Plate (R_cool = 40 K*mm^2/W nominal, T_cool = 40 C); air heatsink is thermally infeasible at 640 W."
+    },
+    {
+      "figure_id": "fig04_thermal_3d_checkerboard",
+      "panel_id": "c",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/physics/thermal_map.npz",
+        "artifacts/physics/thermal_ablation.json"
+      ],
+      "input_sha256s": {
+        "artifacts/physics/thermal_map.npz": "6f2af362cdd872a7d0e582fdc802d98f0eceb05c9c99a9b096b210f192b83d54",
+        "artifacts/physics/thermal_ablation.json": "57ef50ed9899051be8fbc81a63c5eb66092a3edf8f8f45c0e80a9042295b51e4"
+      },
+      "run_id_or_engine_version": "src.physics.thermal_3d_solver transient MoE study (dt=0.5 ms, 120 ms)",
+      "structure_chain_pose_or_frame_ids": "sc_opf_static_trace_c vs sc_opf_dynamic_trace_c (240 time steps)",
+      "evidence_tier": "external_sensitivity_study",
+      "denominator_and_exclusions": "EXCLUDED_FROM_P0_RTL_SENSITIVITY_ONLY; Charter future gate >=5 C & <=3% stall",
+      "aggregation_method": "Peak logic junction temperature trace over 120 ms MoE bursty load",
+      "reported_values": {
+        "static_peak_c": 87.286,
+        "dynamic_sc_opf_peak_c": 74.859,
+        "delta_t_peak_c": 12.427,
+        "stall_pct": 0.6951
+      },
+      "units": "degC, %, ms",
+      "mandatory_caveat": "SC-OPF dynamic thermal migration is an external sensitivity study excluded from P0 RTL; P0 relies strictly on Static Checkerboard + dummy Cu pillars."
+    },
+    {
+      "figure_id": "fig04_thermal_3d_checkerboard",
+      "panel_id": "d",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/physics/thermal_ablation.json",
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/physics/thermal_ablation.json": "57ef50ed9899051be8fbc81a63c5eb66092a3edf8f8f45c0e80a9042295b51e4",
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "src.physics.thermal_3d_solver 1D/3D analytical thermal cliff",
+      "structure_chain_pose_or_frame_ids": "cold_plate_dlc vs microchannel_si across cons/nom/opt corners (q_dram=0.15 W/mm^2)",
+      "evidence_tier": "layer1_3d_electrothermal_fdm",
+      "denominator_and_exclusions": "q_top in [0.2, 3.0] W/mm^2; DRAM 85 C nominal and 95 C 2x-refresh ceilings",
+      "aggregation_method": "Exact steady-state thermal resistance network across cooling regimes",
+      "reported_values": {
+        "dlc_nom_85c_max_q_w_mm2": 0.9413,
+        "microchannel_nom_85c_max_q_w_mm2": 3.9042,
+        "cm1_p0_nom_heat_flux_w_mm2": 0.531
+      },
+      "units": "W/mm^2, degC",
+      "mandatory_caveat": "Under cold-plate DLC, 3D-SeDRAM hits the 85 C ceiling at 0.941 W/mm^2 (0.714 conservative), justifying P0's 14nm 6T SRAM base die (105 C ceiling)."
+    },
+    {
+      "figure_id": "fig05_llm_convergence_and_codec",
+      "panel_id": "a",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/workloads/llm_convergence_metrics.json",
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/workloads/llm_convergence_metrics.json": "43589ed6670c15b16da3cee4a51bfddd9f0b5a26ad8f262521c8c29616d91f26",
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "PyTorch 2.14.1 MPS (seed 20261213)",
+      "structure_chain_pose_or_frame_ids": "6 precision regimes on 19.93M Llama Transformer, WikiText-2, 700 steps (1.43M tokens)",
+      "evidence_tier": "real_pytorch_mps_training",
+      "denominator_and_exclusions": "Relative validation PPL delta (%) vs BF16 baseline (121.12 PPL)",
+      "aggregation_method": "Exact end-of-training validation PPL relative delta",
+      "reported_values": {
+        "bf16_baseline": 0.0,
+        "hopper_fp8_14b_trunc": -0.593,
+        "naive_mxfp4_no_fwht_no_sr": 6.068,
+        "cm1_mxfp4_fwht_sr_36bcsa": 3.808,
+        "cm1_hybrid_mxfp4fwd_mxfp6bwd": 4.15,
+        "cm1_mxfp8_fwht_36bcsa": 0.549
+      },
+      "units": "%",
+      "mandatory_caveat": "Per Charter §5.2 H2 Honest Pivot: lock default pre-training claims to MXFP8/MXFP6 + FWHT-32 + 36b-CSA (+0.549% PPL, 1,078.15 TFLOPS nominal) and lock MXFP4 (2,156.29 dense / 4,312.58 sparse TFLOPS) to Inference / PTQ / late-stage QAT. Explicitly annotate the two Hybrid MXFP4/MXFP6 rows in system_workloads as experimental/QAT upper-bound regimes alongside the 1,078.15 TFLOPS MXFP8 default training equivalents."
+    },
+    {
+      "figure_id": "fig05_llm_convergence_and_codec",
+      "panel_id": "b",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/workloads/llm_convergence_metrics.json"
+      ],
+      "input_sha256s": {
+        "artifacts/workloads/llm_convergence_metrics.json": "43589ed6670c15b16da3cee4a51bfddd9f0b5a26ad8f262521c8c29616d91f26"
+      },
+      "run_id_or_engine_version": "Bit-exact golden 36b-CSA vs Hopper 14b RTZ K-scaling audit",
+      "structure_chain_pose_or_frame_ids": "K in {32, 128, 512, 2048, 8192, 16384}",
+      "evidence_tier": "bit_exact_numerical_audit",
+      "denominator_and_exclusions": "Relative L1/L2 dot-product error vs float64 exact reference; K=32 CM1 error is exact 0.0",
+      "aggregation_method": "Mean relative error over independent trials per K dimension",
+      "reported_values": {
+        "min_ratio_k128_16384": 1797.77,
+        "max_ratio_k128_16384": 30782.89,
+        "k32_cm1_err": 0.0
+      },
+      "units": "relative error, ratio",
+      "mandatory_caveat": "At 19.93M/D=512 scale, Hopper 14b truncation does not diverge (-0.59% PPL), though K-scaling error grows 1,798x-30,783x above CM1 36b-CSA."
+    },
+    {
+      "figure_id": "fig05_llm_convergence_and_codec",
+      "panel_id": "c",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/workloads/llm_convergence_metrics.json"
+      ],
+      "input_sha256s": {
+        "artifacts/workloads/llm_convergence_metrics.json": "43589ed6670c15b16da3cee4a51bfddd9f0b5a26ad8f262521c8c29616d91f26"
+      },
+      "run_id_or_engine_version": "BPD-GR bit-exact RTL-matched codec (0.1308 pJ/b vs 3.7 pJ/b HBM)",
+      "structure_chain_pose_or_frame_ids": "All 11 real-tensor codec benchmarks from captured 19.93M LLM activations/KV/AdamW/weights",
+      "evidence_tier": "real_tensor_codec_measurement",
+      "denominator_and_exclusions": "Net HBM energy saved accounts for codec encode+decode overhead (3.54% of HBM bit energy); FWHT-MXFP4 capped <=1.00x",
+      "aggregation_method": "Total raw_bits / compressed_bits over 1,024-2,048 real tiles per benchmark",
+      "reported_values": {
+        "fp32_adamw_cr": 1.3842,
+        "swiglu_24_cr": 1.4088,
+        "bf16_kv_mode_p_q2_cr": 1.4371,
+        "fwht_mxfp4_cr": 0.99,
+        "fwht_mxfp4_bypass_pct": 95.41
+      },
+      "units": "ratio (x), %",
+      "mandatory_caveat": "Anti-double-counting verified: FWHT-MXFP4 rotated weights trigger 95.41% raw bypass (CR=0.99x) and are never credited with compression gains."
+    },
+    {
+      "figure_id": "fig05_llm_convergence_and_codec",
+      "panel_id": "d",
+      "script_relpath": "src/viz/gen_pub_figures.py",
+      "script_sha256": "ef05ed7a8c67999d9c2aa6c7485ace6840e72a2b013a977e6af7e3447ea60ed8",
+      "git_commit": "e5d0d68",
+      "input_relpaths": [
+        "artifacts/physics/benchmark_comparison.tsv",
+        "artifacts/verif/verified_facts_for_viz.json"
+      ],
+      "input_sha256s": {
+        "artifacts/physics/benchmark_comparison.tsv": "b7d79b21573aa3e1e38c595d3ceba28da232df5c565871eaf7de067842b1a1b5",
+        "artifacts/verif/verified_facts_for_viz.json": "405cabe746b2b05949cad9b9ccff6cf758dd883ce8d3b7d93dd2608f3cf486f0"
+      },
+      "run_id_or_engine_version": "src.physics.ppa_aggregator post_eda_sealed (8-accelerator matched-budget table)",
+      "structure_chain_pose_or_frame_ids": "6 HBM accelerators plotted + 2 SRAM-only baselines disclosed in box",
+      "evidence_tier": "post_eda_opensta_sealed",
+      "denominator_and_exclusions": "CM1 TFLOPS coupled to OpenSTA 1.0282 GHz; decode_70b uses B=1 4K ctx memory-bound roofline with anti-double-counting weight CR=1.00x",
+      "aggregation_method": "Direct matched-budget roofline and package BOM denominator",
+      "reported_values": {
+        "cm1_p0_tok_s_per_hbm": 21.904,
+        "cm1_p0_tflops_per_usd": 1.3237,
+        "ascend_910c_tok_s_per_hbm": 4.375,
+        "p0_vs_910c_per_hbm_ratio_x": 5.01
+      },
+      "units": "tok/s/HBM stack, TFLOPS/USD",
+      "mandatory_caveat": "Competitor BOMs are estimated package-level manufacturing costs (arch_spec.json) rather than retail ASP; Groq/Cerebras have 0 HBM stacks and are annotated separately."
+    }
+  ]
+}
