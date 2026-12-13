@@ -1,0 +1,10 @@
+{
+  "module": "bpd_gr_lane",
+  "vectors_tested": 12000,
+  "seed": 20261214,
+  "bit_exact_mismatches": 0,
+  "cycles_simulated": 12735,
+  "bypass_beats": 1381,
+  "compressed_beats": 10619,
+  "status": "PASS"
+}

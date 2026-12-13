@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1.0",
+  "module": "tile_top",
+  "cycles_simulated": 2400,
+  "seed": 20261217,
+  "bit_exact_mismatches": 0,
+  "coupled_bdpu_to_noc_allreduce_beats": 894,
+  "coupled_sram_dma_to_codec_beats": 700,
+  "dynamic_moe_fallback_cycles": 800,
+  "submodules_verified": [
+    "shift2_remapper",
+    "sram_bank_wrap",
+    "fwht32_unit",
+    "sr_philox",
+    "mx_bdpu_lane",
+    "bpd_gr_lane",
+    "tt_noc_router"
+  ],
+  "status": "PASS"
+}

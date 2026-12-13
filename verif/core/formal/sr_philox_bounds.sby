@@ -1,0 +1,16 @@
+[options]
+mode bmc
+depth 8
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+read_slang --top sr_philox_bounds_tb pkg_cm1_types.sv sr_philox.sv sr_philox_bounds_tb.sv
+prep -top sr_philox_bounds_tb
+
+[files]
+../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/core/sr_philox.sv
+sr_philox_bounds_tb.sv

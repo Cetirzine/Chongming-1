@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1.0",
+  "tool": "sby-0.71+bitwuzla-0.9.1+yosys-slang",
+  "tasks": [
+    {
+      "task_name": "mx_bdpu_zero_skip",
+      "module": "mx_bdpu_lane",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 9,
+      "properties_checked": [
+        "sp24_zero_skip_stage1_inductive_equivalence",
+        "sp24_zero_skip_end_to_end_bit_exact_equivalence",
+        "csa36_signed_overflow_freedom"
+      ],
+      "status": "PASS",
+      "runtime_sec": 67.0
+    },
+    {
+      "task_name": "fwht32_involution",
+      "module": "fwht32_unit",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 14,
+      "properties_checked": [
+        "fwht32_exact_butterfly_linear_homomorphism",
+        "fwht32_sign_mask_flip_symmetry_all_32_lanes",
+        "fwht32_basis_involution_H32_H32_eq_32x_all_k_v"
+      ],
+      "status": "PASS",
+      "runtime_sec": 214.0
+    },
+    {
+      "task_name": "sr_philox_bounds",
+      "module": "sr_philox",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 8,
+      "properties_checked": [
+        "rtne_total_order_monotonicity",
+        "sr_grid_bracket_floor_le_sr_le_ceil",
+        "sr_exact_grid_point_invariance",
+        "finite_input_no_nan_sign_preservation"
+      ],
+      "status": "PASS",
+      "runtime_sec": 4.0
+    }
+  ]
+}

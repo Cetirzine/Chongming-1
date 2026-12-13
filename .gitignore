@@ -5,6 +5,11 @@ third_party/
 
 # Build & simulation intermediates
 obj_dir/
+sim_build/
+eda/work/
+results.xml
+artifacts/verif/*/sby_*/
+verif/*/formal/*/
 *.vcd
 *.fst
 *.o

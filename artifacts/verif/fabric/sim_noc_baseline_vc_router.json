@@ -1,0 +1,8 @@
+{
+  "module": "noc_baseline_vc_router",
+  "vectors_tested": 12000,
+  "seed": 20261216,
+  "bit_exact_mismatches": 0,
+  "cycles_simulated": 12000,
+  "status": "PASS"
+}

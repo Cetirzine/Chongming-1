@@ -1,0 +1,8 @@
+{
+  "module": "tt_noc_router",
+  "vectors_tested": 12000,
+  "seed": 20261215,
+  "bit_exact_mismatches": 0,
+  "cycles_simulated": 12064,
+  "status": "PASS"
+}

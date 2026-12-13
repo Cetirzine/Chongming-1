@@ -1,0 +1,52 @@
+{
+  "schema_version": "0.1.0",
+  "simulator": "verilator-5.055+cocotb-2.1.0",
+  "tasks": [
+    {
+      "module": "mx_bdpu_lane",
+      "vectors_tested": 12000,
+      "seed": 202601,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12015,
+      "status": "PASS",
+      "runtime_sec": 2.69
+    },
+    {
+      "module": "fwht32_unit",
+      "vectors_tested": 12000,
+      "seed": 202602,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12014,
+      "status": "PASS",
+      "runtime_sec": 2.57
+    },
+    {
+      "module": "sr_philox",
+      "vectors_tested": 12000,
+      "seed": 202603,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12013,
+      "sr_midpoint_empirical_p": 0.49631,
+      "status": "PASS",
+      "runtime_sec": 2.59
+    },
+    {
+      "module": "sram_bank_wrap",
+      "vectors_tested": 12000,
+      "seed": 202604,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12154,
+      "status": "PASS",
+      "runtime_sec": 2.36
+    },
+    {
+      "module": "bf16_baseline_lane",
+      "vectors_tested": 12000,
+      "seed": 202605,
+      "bit_exact_mismatches": 0,
+      "cycles_simulated": 12015,
+      "status": "PASS",
+      "runtime_sec": 2.76
+    }
+  ]
+}

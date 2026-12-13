@@ -1,0 +1,16 @@
+[options]
+mode bmc
+depth 14
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+read_slang --top fwht32_involution_tb pkg_cm1_types.sv fwht32_unit.sv fwht32_involution_tb.sv
+prep -top fwht32_involution_tb
+
+[files]
+../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/core/fwht32_unit.sv
+fwht32_involution_tb.sv

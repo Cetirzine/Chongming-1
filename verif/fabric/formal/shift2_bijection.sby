@@ -1,0 +1,16 @@
+[options]
+mode prove
+depth 5
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+read_slang --std 1800-2017 --top shift2_bijection_fv pkg_cm1_types.sv shift2_remapper.sv shift2_bijection_fv.sv
+prep -top shift2_bijection_fv
+
+[files]
+../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/fabric/shift2_remapper.sv
+shift2_bijection_fv.sv

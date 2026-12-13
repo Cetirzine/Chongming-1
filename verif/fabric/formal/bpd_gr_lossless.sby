@@ -1,0 +1,16 @@
+[options]
+mode bmc
+depth 12
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+read_slang --std 1800-2017 --top bpd_gr_lossless_fv pkg_cm1_types.sv bpd_gr_lane.sv bpd_gr_lossless_fv.sv
+prep -top bpd_gr_lossless_fv
+
+[files]
+../../../rtl/common/pkg_cm1_types.sv
+../../../rtl/fabric/bpd_gr_lane.sv
+bpd_gr_lossless_fv.sv

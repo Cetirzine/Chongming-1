@@ -1,0 +1,57 @@
+{
+  "schema_version": "0.1.0",
+  "tasks": [
+    {
+      "task_name": "shift2_bijection",
+      "module": "shift2_remapper",
+      "solver": "bitwuzla",
+      "mode": "prove",
+      "depth": 5,
+      "properties_checked": [
+        "repair_ok == ($countones(defect_mask) <= 2) for all 2^18 masks",
+        "bounded shift_sel[i] <= 2 and map_phys_idx[i] == i + shift_sel[i]",
+        "all 16 logical ports map to healthy physical tiles (<18, !defect[pi])",
+        "strict monotonicity pi(0) < pi(1) < ... < pi(15) (injective)",
+        "defective physical tiles never asserted valid on ingress",
+        "exact bijection egress(ingress(x)) == x with 0 latency skew"
+      ],
+      "status": "PASS",
+      "runtime_sec": 1.538
+    },
+    {
+      "task_name": "bpd_gr_lossless",
+      "module": "bpd_gr_lane",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 12,
+      "properties_checked": [
+        "zero-stall II=1 ready/valid pipeline",
+        "exact 3-cycle encode / 3-cycle decode (6-cycle round-trip) latency",
+        "total compressed bitlen <= 73b (64b+8b+1b) and payload <= 65b (64b+1b)",
+        "raw_bypass flag exact framing on incompressible worst-case inputs",
+        "bit-exact lossless round-trip dec_out_data == in_data for all 2^64 inputs",
+        "bit-exact differential E8M0 Golomb-Rice round-trip dec_out_exp == in_exp"
+      ],
+      "status": "PASS",
+      "runtime_sec": 2.349
+    },
+    {
+      "task_name": "tt_noc_safety",
+      "module": "tt_noc_router",
+      "solver": "bitwuzla",
+      "mode": "bmc",
+      "depth": 10,
+      "properties_checked": [
+        "Plane A zero-collision & exact 1-cycle latency for arbitrary GCL",
+        "Plane A inline ICE AllReduce 1-cycle INT32 exactness & validity",
+        "mode_dynamic=1 Plane A crossbar mirrors Plane B XY wormhole grants",
+        "Plane B credit invariant 0 <= cred_p <= 4 & cred + inflight == 4",
+        "Plane B arbiter grant mutex $onehot0 per output and per input",
+        "Plane B XY DOR strict Y->X turn prohibition (N->E, N->W, S->E, S->W impossible)",
+        "Plane B global flit conservation (zero drop, zero duplication)"
+      ],
+      "status": "PASS",
+      "runtime_sec": 179.066
+    }
+  ]
+}
