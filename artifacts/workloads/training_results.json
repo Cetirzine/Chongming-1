@@ -1,0 +1,120 @@
+{
+  "schema_version": "0.1.0",
+  "provenance": {
+    "device": "mps",
+    "torch_version": "2.14.1",
+    "seed": 20261213,
+    "corpus_name": "Salesforce/wikitext-2-raw-v1",
+    "tokenizer_path": "artifacts/workloads/corpus_cache/bpe_tokenizer_4096.json",
+    "train_tokens": 3106700,
+    "val_tokens": 325202,
+    "model_config": {
+      "vocab_size": 4096,
+      "d_model": 512,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "d_ff": 1280,
+      "max_seq_len": 256,
+      "rope_theta": 10000.0,
+      "rms_eps": 1e-05
+    },
+    "param_count": 19929600,
+    "batch_size": 8,
+    "tokens_per_step": 2048,
+    "total_tokens_trained_per_regime": 1433600,
+    "lr": 0.0006,
+    "vcd_export": {
+      "vcd_vectors_path": "artifacts/workloads/vcd_vectors.npz",
+      "num_blocks_per_tensor": 512,
+      "elements_per_block": 32,
+      "capture_val_loss": 4.985400199890137
+    }
+  },
+  "training_runs": [
+    {
+      "name": "bf16_baseline",
+      "precision_mode": "BF16",
+      "fwht_on": false,
+      "sr_on": false,
+      "acc_bits": 32,
+      "steps": 700,
+      "final_train_loss": 4.74568,
+      "val_loss": 4.79675,
+      "val_ppl": 121.1161,
+      "ppl_delta_vs_bf16_pct": 0.0,
+      "grad_norm_max": 11.7043,
+      "wall_time_sec": 58.77
+    },
+    {
+      "name": "hopper_fp8_14b_trunc",
+      "precision_mode": "FP8_E4M3_E5M2",
+      "fwht_on": false,
+      "sr_on": false,
+      "acc_bits": 14,
+      "steps": 700,
+      "final_train_loss": 4.73977,
+      "val_loss": 4.7908,
+      "val_ppl": 120.3981,
+      "ppl_delta_vs_bf16_pct": -0.593,
+      "grad_norm_max": 18.5207,
+      "wall_time_sec": 345.59
+    },
+    {
+      "name": "naive_mxfp4_no_fwht_no_sr",
+      "precision_mode": "MXFP4_E2M1",
+      "fwht_on": false,
+      "sr_on": false,
+      "acc_bits": 36,
+      "steps": 700,
+      "final_train_loss": 4.81565,
+      "val_loss": 4.85566,
+      "val_ppl": 128.465,
+      "ppl_delta_vs_bf16_pct": 6.068,
+      "grad_norm_max": 66.7698,
+      "wall_time_sec": 130.75
+    },
+    {
+      "name": "cm1_mxfp4_fwht_sr_36bcsa",
+      "precision_mode": "MXFP4_E2M1",
+      "fwht_on": true,
+      "sr_on": true,
+      "acc_bits": 36,
+      "steps": 700,
+      "final_train_loss": 4.79345,
+      "val_loss": 4.83412,
+      "val_ppl": 125.7277,
+      "ppl_delta_vs_bf16_pct": 3.808,
+      "grad_norm_max": 60.548,
+      "wall_time_sec": 168.36
+    },
+    {
+      "name": "cm1_hybrid_mxfp4fwd_mxfp6bwd",
+      "precision_mode": "MXFP4_FWD_MXFP6_BWD",
+      "fwht_on": true,
+      "sr_on": true,
+      "acc_bits": 36,
+      "steps": 700,
+      "final_train_loss": 4.79643,
+      "val_loss": 4.83741,
+      "val_ppl": 126.1422,
+      "ppl_delta_vs_bf16_pct": 4.15,
+      "grad_norm_max": 48.706,
+      "wall_time_sec": 170.54
+    },
+    {
+      "name": "cm1_mxfp8_fwht_36bcsa",
+      "precision_mode": "MXFP8_E4M3_E5M2",
+      "fwht_on": true,
+      "sr_on": true,
+      "acc_bits": 36,
+      "steps": 700,
+      "final_train_loss": 4.75355,
+      "val_loss": 4.80222,
+      "val_ppl": 121.7807,
+      "ppl_delta_vs_bf16_pct": 0.549,
+      "grad_norm_max": 13.5208,
+      "wall_time_sec": 169.14
+    }
+  ]
+}
