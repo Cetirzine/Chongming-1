@@ -1,0 +1,26 @@
+# Local EDA toolchain & Python environments (symlinked via scripts/bootstrap_share_worktree.py)
+.eda_tools/
+.venv_eda/
+third_party/
+
+# Build & simulation intermediates
+obj_dir/
+*.vcd
+*.fst
+*.o
+*.a
+*.so
+*.dylib
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+# Large binary logs / scratch
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
