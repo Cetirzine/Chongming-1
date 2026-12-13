@@ -143,5 +143,5 @@
 | `bash scripts/run_all_gates.sh --verify` | 快速门禁复验（PDK 校验 + 38 项 pytest + 封板 PPA/协同仿真 + GDSII DRC + 5 张图） | `exit 0`（`< 40 s`） |
 | `bash scripts/run_all_gates.sh --full` | 全量 V-0..V-5 从头重跑（122.4k cocotb + 8/8 SBY + 9 模块 LVT 综合/OpenSTA/VCD + 6/6 EQY） | 完整可复现 |
 | `.eda_tools/mamba_eda/bin/python reports/v0_1_0/release/verify_release.py` | 端到端发布审计（零冻结改动 + SHA-256 + GDSII DRC + 3D QA + `pdffonts` + 14 字段清单） | 见 Pass 2 报告 |
-| `reports/verification_v0_1_0.md` | `@verifier` 独立只读 Pass 1 & Pass 2 完整审查记录 | Pass 1 `PASS` |
+| `reports/verification_v0_1_0.md` | `@verifier` 独立只读 Pass 1 & Pass 2 完整审查记录 | Pass 1 & Pass 2 `PASS` (`V-0..V-5` 全过) |
 | `reports/v0_1_0/release/SHA256SUMS` | 全部核心账本、版图、图表与报告的 SHA-256 校验清单 | 发布封板锁定 |

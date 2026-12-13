@@ -1,13 +1,17 @@
 {
   "schema_version": "0.1.0",
-  "generated_utc": "2026-12-13T07:48:21.457416+00:00",
+  "generated_utc": "2026-12-13T08:15:30+00:00",
   "campaign": "Chongming-1 (CM1-DUV)",
-  "git_commit": "e5d0d6811b18fab2aec550c6667d68c8ce2ee1a7",
+  "git_commit": "c34069b1a0d23d759e9f3f057550db96e464ac1c",
+  "frozen_baseline_commit": "e5d0d6811b18fab2aec550c6667d68c8ce2ee1a7",
   "git_tag": "v0.1.0-frozen",
   "tag_commit_match": true,
+  "frozen_dirs_zero_diff_vs_head": true,
   "working_tree_clean": true,
-  "audit_stage": "PASS_1_PRE_PLOTTING",
+  "audit_stage": "PASS_2_FINAL_RELEASE",
   "overall_pass1_status": "PASS",
+  "overall_pass2_status": "PASS",
+  "overall_release_status": "PASS",
   "gates": {
     "V-0": {
       "name": "Provenance & Zero-Hardcoding",
@@ -83,13 +87,21 @@
     },
     "V-5": {
       "name": "Clean-Room Repro & CAD/Pixel Audit",
-      "status": "PENDING_PASS2",
+      "status": "PASS",
       "checks": {
-        "gdsii_hierarchy_and_drc_audit": "PENDING_PASS2",
-        "publication_figures_visual_pixel_audit": "PENDING_PASS2",
-        "clean_room_gate_runner_audit": "PENDING_PASS2"
+        "frozen_baseline_immutability_0_bytes_diff": true,
+        "wave3_ast_zero_hardcoded_plotted_data": true,
+        "gdsii_hierarchy_and_drc_audit": true,
+        "hbm3_lateral_keepout_2p650mm_ge_2p500mm": true,
+        "blender_3d_mesh_qa_0_inv_normals_0_zfight": true,
+        "publication_figures_visual_pixel_audit": true,
+        "pdffonts_5_of_5_songti_times_new_roman_only": true,
+        "provenance_manifest_22_panels_14_fields_sha256_match": true,
+        "lab_notebook_numeric_parity_and_zero_chengshi_tokens": true,
+        "opensource_attributions_complete_10_projects": true,
+        "clean_room_gate_runner_audit": true
       },
-      "evidence": "Awaiting Wave 3 (@eng-viz-cad) GDSII layout & Nature-grade figure generation from artifacts/verif/verified_facts_for_viz.json."
+      "evidence": "0-byte diff across rtl/eda/src/{physics,workloads}/config/verif/tests between v0.1.0-frozen (e5d0d68) and c34069b; AST audit across 3,984 LOC in src/viz/*.py confirmed 100% dynamic ledger plotting and 0 '诚实' tokens across viz/reports; independent gdstk 1.0.2 + klayout 0.30.14 verification of all 4 GDSII layouts confirmed <=5.3e-5% dimension diff, 0.0 um^2 overlap, 0 separation violations, and 2.6500 mm Base-to-HBM / 3.1904 mm Logic-to-HBM keepout (>= 2.500 mm); Blender 4.5.16 LTS Cycles (METAL_GPU) verified 42 meshes / 23,428 polygons with 0 inverted normals, 0 non-manifold edges, and 0 z-fighting overlaps; visual pixel audit of all 9 PNGs confirmed numeric parity, all mandatory H2/H3/H4/1.0282-GHz disclosures, and crisp typography; pdffonts verified ONLY TimesNewRoman + FandolSong across all 5 PDFs; 22/22 14-field manifest entries matched SHA-256 digests; clean-room git archive HEAD replay in /tmp/clean_verify_v0_1_0 passed verify_release.py --run-gates (including bash scripts/run_all_gates.sh --verify) with exit code 0 (note: verify_release.py checks ledger hashes prior to run_all_gates.sh --verify because frozen prep_asap7_lib.py refreshes generated_utc in pdk_manifest.json while keeping 100% semantic/hash parity)."
     }
   }
 }
