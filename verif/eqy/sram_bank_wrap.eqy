@@ -1,0 +1,29 @@
+[options]
+splitnets off
+
+[gold]
+plugin -i slang
+read_slang -D SYNTHESIS --top sram_bank_wrap /Users/nelsonpence/Documents/芯片设计/.eda_tools/repos/OpenROAD-flow-scripts/flow/platforms/asap7/verilog/fakeram7_256x256.sv /Users/nelsonpence/Documents/芯片设计/rtl/common/pkg_cm1_types.sv /Users/nelsonpence/Documents/芯片设计/rtl/core/sram_bank_wrap.sv
+prep -top sram_bank_wrap -flatten
+async2sync
+memory_map
+opt -fast
+
+[gate]
+read_verilog -sv /Users/nelsonpence/Documents/芯片设计/.eda_tools/repos/OpenROAD-flow-scripts/flow/platforms/asap7/verilog/fakeram7_256x256.sv
+read_verilog -sv /Users/nelsonpence/Documents/芯片设计/eda/work/suite/sram_bank_wrap/synth/sram_bank_wrap_RVT_SS_667ps_asap7.v
+read_verilog /Users/nelsonpence/Documents/芯片设计/.eda_tools/pdk/asap7_merged/asap7sc7p5t_RVT_behav.v
+prep -top sram_bank_wrap -flatten
+delete =TAPCELL* =FILLER* =DECAP*
+opt_expr
+opt_dff
+async2sync
+opt -fast
+rename -hide w:* i:* %d o:* %d
+
+[collect *]
+group .*
+
+[strategy sat]
+use sat
+depth 2

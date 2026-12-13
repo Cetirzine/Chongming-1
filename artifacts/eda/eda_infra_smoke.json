@@ -1,0 +1,170 @@
+{
+  "schema_version": "0.1.0",
+  "generated_utc": "2026-12-13T05:08:33.925496+00:00",
+  "status": "PASS",
+  "tool_versions": {
+    "yosys": "Yosys 0.71+243 (git sha1 f67048a5f, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "opensta": "3.2.0",
+    "verilator": "Verilator 5.055 devel rev v5.054-613-g1b7745374 (mod)",
+    "eqy": "EQY v0.71-3-gd35005d",
+    "sby": "SBY v0.71-7-gb21f778"
+  },
+  "modules": {
+    "smoke_mac16": {
+      "pdk": "ASAP7_75t_28",
+      "vt": "RVT",
+      "target_clock_ps": 667.0,
+      "netlist_path": "eda/work/smoke/smoke_mac16/synth/smoke_mac16_RVT_SS_667ps_asap7.v",
+      "spef_path": "eda/work/smoke/smoke_mac16/spef/smoke_mac16_RVT_667ps.spef",
+      "area_um2": {
+        "comb": 189.7733,
+        "seq": 34.1172,
+        "sram_macros": 0.0,
+        "total_cell": 223.8905,
+        "placed_util_0p65": 344.4469
+      },
+      "cell_counts": {
+        "total": 2044,
+        "dff": 90,
+        "comb": 1954,
+        "macros": 0
+      },
+      "area_conservation_diff_pct": 1e-05,
+      "timing_ss_0p63v_100c": {
+        "wns_ps": -935.608,
+        "tns_ps": -14337.447,
+        "crit_path_ps": 1602.608,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 0.624,
+        "fmax_routed_1p15x_ghz": 0.5426,
+        "fmax_routed_1p25x_ghz": 0.4992
+      },
+      "timing_tt_0p70v_25c": {
+        "wns_ps": -413.68,
+        "tns_ps": -3158.212,
+        "crit_path_ps": 1080.68,
+        "crit_path_group": "reg2reg",
+        "fmax_spef_ghz": 0.9253
+      },
+      "power_vcd_mw": {
+        "vcd_source": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/smoke/smoke_mac16/vcd/smoke_mac16_RVT_gate.vcd",
+        "vcd_coverage_pct": 100.0,
+        "tt_internal_mw": 0.636811,
+        "tt_switching_mw": 0.435268,
+        "tt_leakage_mw": 0.000275,
+        "tt_total_mw": 1.072354,
+        "ss_internal_mw": 0.507269,
+        "ss_switching_mw": 0.329749,
+        "ss_leakage_mw": 0.003686,
+        "ss_total_mw": 0.840704,
+        "sram_dynamic_mw": 0.0,
+        "sram_leakage_mw": 0.0
+      },
+      "spef_summary": {
+        "module": "smoke_mac16",
+        "spef_path": "/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/smoke/smoke_mac16/spef/smoke_mac16_RVT_667ps.spef",
+        "util_rho": 0.65,
+        "rent_p": 0.6,
+        "rc_constants": {
+          "r_sig_kohm_per_um": 0.0265684,
+          "c_sig_ff_per_um": 0.16579,
+          "r_clk_kohm_per_um": 0.0214161,
+          "c_clk_ff_per_um": 0.145426
+        },
+        "num_instances": 2044,
+        "dff_count": 90,
+        "macro_count": 0,
+        "cell_area_um2": 223.8905,
+        "placed_area_um2": 344.4469,
+        "die_side_um": 18.5593,
+        "base_l2_um": 0.821,
+        "nets_annotated": 1825,
+        "max_fanout": 90,
+        "total_wire_len_um": 1798.4128,
+        "total_wire_cap_ff": 297.7809,
+        "total_wire_res_kohm": 47.68533
+      },
+      "spef_verification": {
+        "ss_crit_no_spef_ps": 1539.967,
+        "ss_crit_with_spef_ps": 1602.608,
+        "spef_delay_shift_ps": 62.641,
+        "spef_delay_shift_pct": 4.068,
+        "spef_shifted_realistically": true
+      },
+      "gate_sim_meta": {
+        "cycles_simulated": 256,
+        "vcd_scope": "TOP/smoke_mac16",
+        "vcd_size_bytes": 2788955,
+        "vcd_kept": false,
+        "stim_source": "deterministic_splitmix64",
+        "vcd_coverage_pass": true,
+        "min_vcd_coverage_pct": 80.0
+      },
+      "eqy": {
+        "task_name": "eqy_smoke_mac16",
+        "module": "smoke_mac16",
+        "vt": "RVT",
+        "solver": "eqy(sat+bitwuzla)",
+        "mode": "equivalence",
+        "depth": 5,
+        "eqy_config": "verif/eqy/smoke_mac16.eqy",
+        "status": "PASS",
+        "returncode": 0,
+        "runtime_sec": 238.813,
+        "log_tail": "oke_mac16_eqy] run: make[1]: Entering directory '/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy'\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] run: make[1]: Leaving directory '/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy'\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] run: make: Leaving directory '/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy'\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] run: finished (returncode=0)\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] Successfully proved equivalence of partition smoke_mac16.acc_o\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] Successfully proved designs equivalent\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] summary: Elapsed clock time [H:MM:SS (secs)]: 0:03:58 (238)\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] summary: Elapsed process time [H:MM:SS (secs)]: 0:05:39 (339)\nEQY 13:08:33 [/Users/nelsonpence/Documents/\u82af\u7247\u8bbe\u8ba1/eda/work/eqy/smoke_mac16_eqy] DONE (PASS, rc=0)\n\n"
+      },
+      "pareto_sweep": [
+        {
+          "target_clock_ps": 500.0,
+          "area_total_cell_um2": 223.8905,
+          "cell_count_total": 2044,
+          "ss_crit_path_ps": 1602.608,
+          "ss_fmax_spef_ghz": 0.624,
+          "ss_fmax_routed_1p15x_ghz": 0.5426,
+          "tt_fmax_spef_ghz": 0.9253,
+          "tt_total_power_default_mw": 0.993724
+        },
+        {
+          "target_clock_ps": 625.0,
+          "area_total_cell_um2": 223.8905,
+          "cell_count_total": 2044,
+          "ss_crit_path_ps": 1602.608,
+          "ss_fmax_spef_ghz": 0.624,
+          "ss_fmax_routed_1p15x_ghz": 0.5426,
+          "tt_fmax_spef_ghz": 0.9253,
+          "tt_total_power_default_mw": 0.795033
+        },
+        {
+          "target_clock_ps": 667.0,
+          "area_total_cell_um2": 223.8905,
+          "cell_count_total": 2044,
+          "ss_crit_path_ps": 1602.608,
+          "ss_fmax_spef_ghz": 0.624,
+          "ss_fmax_routed_1p15x_ghz": 0.5426,
+          "tt_fmax_spef_ghz": 0.9253,
+          "tt_total_power_default_mw": 0.744988
+        },
+        {
+          "target_clock_ps": 750.0,
+          "area_total_cell_um2": 223.8905,
+          "cell_count_total": 2044,
+          "ss_crit_path_ps": 1602.608,
+          "ss_fmax_spef_ghz": 0.624,
+          "ss_fmax_routed_1p15x_ghz": 0.5426,
+          "tt_fmax_spef_ghz": 0.9253,
+          "tt_total_power_default_mw": 0.662574
+        },
+        {
+          "target_clock_ps": 1000.0,
+          "area_total_cell_um2": 223.5551,
+          "cell_count_total": 2044,
+          "ss_crit_path_ps": 1602.562,
+          "ss_fmax_spef_ghz": 0.624,
+          "ss_fmax_routed_1p15x_ghz": 0.5426,
+          "tt_fmax_spef_ghz": 0.9254,
+          "tt_total_power_default_mw": 0.495418
+        }
+      ]
+    }
+  }
+}
