@@ -1,0 +1,9 @@
+accelerator	process_node	total_logic_mm2	total_base_mm2	sram_mb	hbm_stacks	hbm_gb	hbm_raw_bw_tbps	hbm_eff_decode_bw_tbps	tflops_bf16	tflops_fp8	tflops_fp6	tflops_fp4_dense	tflops_fp4_sp24	package_tdp_w	package_bom_usd	pkgs_per_7nm_wafer	decode_70b_tok_s	decode_70b_tok_s_per_hbm_stack	peak_tflops_per_watt	peak_tflops_per_usd
+Chongming-1 (P0 4-HBM)	SMIC 7nm DUV + 14nm Base	980.0	1120.0	536.0	4	96.0	3.84	12.528	786.43	1572.86	1572.86	3145.73	6291.46	911.97	1628.97	49.207	88.66	22.165	3.4494	1.9311
+Chongming-1-Max (P1 6-HBM)	SMIC 7nm DUV + 14nm Base	980.0	1120.0	536.0	6	144.0	5.76	18.793	786.43	1572.86	1572.86	3145.73	6291.46	988.79	2237.43	48.423	132.99	22.165	3.1814	1.406
+Huawei Ascend 910B	SMIC 7nm DUV (N+1/2)	665.6	0.0	40.0	4	64.0	1.6	1.248	360.0	0.0	0.0	0.0	0.0	380.0	1150.0	27.241	8.83	2.208	0.9474	0.313
+Huawei Ascend 910C	SMIC 7nm DUV (N+2)	800.0	0.0	80.0	8	128.0	3.2	4.946	800.0	0.0	0.0	0.0	0.0	680.0	2450.0	27.684	35.0	4.375	1.1765	0.3265
+NVIDIA H100 SXM5	TSMC 4N (EUV)	814.0	0.0	50.0	5	80.0	3.35	5.311	989.0	1979.0	0.0	0.0	0.0	700.0	3100.0		37.58	7.516	2.8271	0.6384
+NVIDIA B200	TSMC 4NP (EUV)	1600.0	0.0	128.0	8	180.0	8.0	22.785	2250.0	4500.0	4500.0	9000.0	18000.0	1000.0	5800.0		161.24	20.155	18.0	3.1034
+Groq LPU	14nm SRAM ASIC	725.0	0.0	230.0	0	0.0	0.0	0.0	188.0	750.0	0.0	0.0	0.0	375.0	850.0		0.0	0.0	2.0	0.8824
+Cerebras WSE-3	TSMC 5nm (EUV)	46225.0	0.0	44000.0	0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	125000.0	23000.0	450000.0		0.0	0.0	5.4348	0.2778

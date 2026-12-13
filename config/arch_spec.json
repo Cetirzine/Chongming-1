@@ -1,0 +1,330 @@
+{
+  "schema_version": "0.1.0",
+  "provenance": {
+    "charter_ref": "reports/council_v0_1_0/consensus_charter_v0_1_0.md",
+    "description": "Locked Chongming-1 (CM1-DUV) architecture specification, exact bottom-up RTL scaling multiplicities, pre-RTL analytical design targets, and Charter Section 5.1 matched-budget competitor baselines."
+  },
+  "identity": {
+    "name": "Chongming-1",
+    "chinese_name": "重明一号",
+    "sku_p0": "CM1-DUV",
+    "sku_p1": "CM1-DUV-Max",
+    "isa_family": "RISC-V SIMT + RVV 1.0 + Xmx"
+  },
+  "topology": {
+    "num_stacks": 4,
+    "quad_rows": 2,
+    "quad_cols": 2,
+    "stack_bonding_mode": "CoW_1on1_KGS",
+    "logic_die": {
+      "node": "smic_7nm_duv",
+      "area_mm2": 245.0,
+      "quadrants_per_die": 2,
+      "active_cores_per_quadrant": 16,
+      "spare_cores_per_quadrant": 2,
+      "physical_cores_per_quadrant": 18,
+      "active_cores_per_die": 32,
+      "physical_cores_per_die": 36,
+      "active_cores_total": 128,
+      "physical_cores_total": 144,
+      "slices_per_core": 4,
+      "active_slices_total": 512,
+      "physical_slices_total": 576,
+      "bdpu_lanes_per_slice": 32,
+      "active_bdpu_lanes_total": 16384,
+      "physical_bdpu_lanes_total": 18432,
+      "fwht32_units_per_slice": 1,
+      "active_fwht32_units_total": 512,
+      "physical_fwht32_units_total": 576,
+      "sr_philox_units_per_slice": 1,
+      "active_sr_philox_units_total": 512,
+      "physical_sr_philox_units_total": 576,
+      "shift2_remappers_per_die": 2,
+      "shift2_remappers_total": 8,
+      "l1_tsram_kb_per_core": 192.0,
+      "l1_tsram_active_mb_total": 24.0,
+      "l1_tsram_physical_mb_total": 27.0,
+      "core_area_fraction": 0.80,
+      "shift2_mux_area_overhead_fraction": 0.02,
+      "shell_overhead_fraction": 0.10,
+      "spare_core_power_gating_leakage_factor": 0.15
+    },
+    "base_die": {
+      "node": "smic_14nm_base",
+      "area_mm2": 280.0,
+      "sram_mb_per_die": 128.0,
+      "sram_mb_total": 512.0,
+      "non_redundant_area_fraction": 0.45,
+      "hbm_phys_per_die_p0": 1,
+      "scaleup_serdes_gbps_per_die": 400.0,
+      "scaleup_serdes_tbps_total": 1.6,
+      "ucie_interior_edges_per_die": 2,
+      "ucie_edge_length_mm": 14.0,
+      "bpd_gr_256b_lanes_per_hbm": 16,
+      "bpd_gr_canonical_64b_per_256b": 4,
+      "bpd_gr_canonical_lanes_p0": 256,
+      "tt_noc_256b_routers_per_die": 16,
+      "tt_noc_canonical_64b_per_256b": 4,
+      "tt_noc_canonical_routers_total": 256,
+      "fixed_blocks_mm2": {
+        "tt_noc_ice_bpd_gr": 35.0,
+        "hbm_phy_ucie_serdes": 75.0
+      },
+      "noc_baseline_vc_area_multiplier": 1.75
+    },
+    "package": {
+      "p0": {
+        "sku": "Chongming-1 (P0 4-HBM)",
+        "hbm_stacks": 4,
+        "reticle_multiple": 3.8,
+        "si_bridges": 4,
+        "hbm_keepout_mm": 2.5
+      },
+      "p1": {
+        "sku": "Chongming-1-Max (P1 6-HBM)",
+        "hbm_stacks": 6,
+        "reticle_multiple": 5.5,
+        "si_bridges": 6,
+        "hbm_keepout_mm": 2.5
+      }
+    }
+  },
+  "arithmetic_law": {
+    "block_size_k": 32,
+    "csa_bits": 36,
+    "csa_sign_bits": 1,
+    "csa_carry_guard_bits": 6,
+    "csa_aligned_mantissa_bits": 29,
+    "design_target_clock_ghz": 1.50,
+    "mode_throughput_multipliers": {
+      "bf16": 0.5,
+      "mxfp8": 1.0,
+      "mxfp6": 1.0,
+      "w4a8": 2.0,
+      "mxfp4_dense": 2.0,
+      "mxfp4_sp24": 4.0
+    },
+    "format_bits_per_element": {
+      "bf16": 16.0,
+      "fp8": 8.0,
+      "mxfp8": 8.25,
+      "mxfp6": 6.25,
+      "mxfp4": 4.25,
+      "nvfp4": 4.50,
+      "int8": 8.0
+    }
+  },
+  "pre_rtl_analytical_tile_targets": {
+    "evidence_tier": "analytical_pre_rtl_estimate",
+    "note": "Used ONLY in Wave 2A (--mode pre_rtl_design_target) before OpenSTA tile_ppa_asap7.json exists; replaced completely by post-synthesis ASAP7 measurements in Wave 2B (--mode post_eda_sealed).",
+    "placed_utilization": 0.65,
+    "activity_factor_sustained_gemm": 0.62,
+    "modules_asap7_1x": {
+      "mx_bdpu_lane": {
+        "placed_area_um2": 18500.0,
+        "tt_dynamic_mw_at_1p5ghz": 34.0,
+        "tt_leakage_mw_25c": 0.24,
+        "ss_leakage_mw_100c": 1.35
+      },
+      "fwht32_unit": {
+        "placed_area_um2": 22000.0,
+        "tt_dynamic_mw_at_1p5ghz": 12.0,
+        "tt_leakage_mw_25c": 0.22,
+        "ss_leakage_mw_100c": 1.25
+      },
+      "sr_philox": {
+        "placed_area_um2": 6500.0,
+        "tt_dynamic_mw_at_1p5ghz": 4.5,
+        "tt_leakage_mw_25c": 0.08,
+        "ss_leakage_mw_100c": 0.45
+      },
+      "shift2_remapper": {
+        "placed_area_um2": 180000.0,
+        "tt_dynamic_mw_at_1p5ghz": 18.0,
+        "tt_leakage_mw_25c": 0.85,
+        "ss_leakage_mw_100c": 4.60
+      },
+      "bpd_gr_lane": {
+        "placed_area_um2": 14500.0,
+        "tt_dynamic_mw_at_1p5ghz": 5.5,
+        "tt_leakage_mw_25c": 0.14,
+        "ss_leakage_mw_100c": 0.78
+      },
+      "tt_noc_router": {
+        "placed_area_um2": 62000.0,
+        "tt_dynamic_mw_at_1p5ghz": 16.5,
+        "tt_leakage_mw_25c": 0.55,
+        "ss_leakage_mw_100c": 3.05
+      }
+    },
+    "logic_die_uncore_and_vector": {
+      "rvv_simt_tma_area_per_core_mm2": 1.85,
+      "rvv_simt_tma_dyn_w_per_active_core_at_1p5ghz": 1.05,
+      "rvv_simt_tma_leak_tt_w_per_core": 0.055,
+      "rvv_simt_tma_leak_ss_w_per_core": 0.30,
+      "l1_sram_dyn_w_per_active_core_at_1p5ghz": 0.50,
+      "l1_sram_leak_tt_w_per_core": 0.030,
+      "l1_sram_leak_ss_w_per_core": 0.16,
+      "clock_pdn_shell_dyn_w_per_die_at_1p5ghz": 16.0,
+      "clock_pdn_shell_leak_tt_w_per_die": 1.10,
+      "clock_pdn_shell_leak_ss_w_per_die": 6.00
+    },
+    "base_die_power_per_die": {
+      "sram_128mb_dyn_w": 6.5,
+      "sram_128mb_leak_tt_w": 0.85,
+      "sram_128mb_leak_ss_w": 4.40,
+      "hb_vertical_io_dyn_w": 5.5,
+      "noc_ice_bpd_gr_dyn_w": 7.0,
+      "noc_ice_bpd_gr_leak_tt_w": 0.40,
+      "noc_ice_bpd_gr_leak_ss_w": 2.10,
+      "hbm_phy_ucie_serdes_dyn_w": 11.5,
+      "hbm_phy_ucie_serdes_leak_tt_w": 0.45,
+      "hbm_phy_ucie_serdes_leak_ss_w": 2.20
+    }
+  },
+  "workload_model": {
+    "llama3_70b_decode": {
+      "params_billions": 70.0,
+      "context_tokens_ref": 4096,
+      "kv_bytes_bf16_at_4k_gb": 1.31,
+      "bpd_gr_kv_cr_mode_lp": 2.20,
+      "bpd_gr_fwht_mxfp4_weight_cr": 1.00,
+      "sram_3d_hit_traffic_reduction": 0.06,
+      "sustained_hbm_efficiency": 0.82
+    }
+  },
+  "competitor_baselines": [
+    {
+      "name": "Huawei Ascend 910B",
+      "process_node": "SMIC 7nm DUV (N+1/2)",
+      "logic_die_mm2": 665.6,
+      "num_logic_dies": 1,
+      "base_die_mm2": 0.0,
+      "sram_mb": 40.0,
+      "hbm_stacks": 4,
+      "hbm_gb": 64.0,
+      "hbm_raw_bw_tbps": 1.60,
+      "decode_weight_bits": 16.0,
+      "sustained_hbm_eff": 0.78,
+      "tflops_bf16": 360.0,
+      "tflops_fp8": 0.0,
+      "tflops_fp6": 0.0,
+      "tflops_fp4_dense": 0.0,
+      "tflops_fp4_sp24": 0.0,
+      "package_tdp_w": 380.0,
+      "est_package_bom_usd": 1150.0,
+      "duv_7nm_wafer_node": "smic_7nm_duv",
+      "harvesting_assumed_yield": 0.38
+    },
+    {
+      "name": "Huawei Ascend 910C",
+      "process_node": "SMIC 7nm DUV (N+2)",
+      "logic_die_mm2": 400.0,
+      "num_logic_dies": 2,
+      "base_die_mm2": 0.0,
+      "sram_mb": 80.0,
+      "hbm_stacks": 8,
+      "hbm_gb": 128.0,
+      "hbm_raw_bw_tbps": 3.20,
+      "decode_weight_bits": 8.0,
+      "sustained_hbm_eff": 0.78,
+      "tflops_bf16": 800.0,
+      "tflops_fp8": 0.0,
+      "tflops_fp6": 0.0,
+      "tflops_fp4_dense": 0.0,
+      "tflops_fp4_sp24": 0.0,
+      "package_tdp_w": 680.0,
+      "est_package_bom_usd": 2450.0,
+      "duv_7nm_wafer_node": "smic_7nm_duv",
+      "harvesting_assumed_yield": 0.45
+    },
+    {
+      "name": "NVIDIA H100 SXM5",
+      "process_node": "TSMC 4N (EUV)",
+      "logic_die_mm2": 814.0,
+      "num_logic_dies": 1,
+      "base_die_mm2": 0.0,
+      "sram_mb": 50.0,
+      "hbm_stacks": 5,
+      "hbm_gb": 80.0,
+      "hbm_raw_bw_tbps": 3.35,
+      "decode_weight_bits": 8.0,
+      "sustained_hbm_eff": 0.80,
+      "tflops_bf16": 989.0,
+      "tflops_fp8": 1979.0,
+      "tflops_fp6": 0.0,
+      "tflops_fp4_dense": 0.0,
+      "tflops_fp4_sp24": 0.0,
+      "package_tdp_w": 700.0,
+      "est_package_bom_usd": 3100.0,
+      "duv_7nm_wafer_node": null,
+      "harvesting_assumed_yield": null
+    },
+    {
+      "name": "NVIDIA B200",
+      "process_node": "TSMC 4NP (EUV)",
+      "logic_die_mm2": 800.0,
+      "num_logic_dies": 2,
+      "base_die_mm2": 0.0,
+      "sram_mb": 128.0,
+      "hbm_stacks": 8,
+      "hbm_gb": 180.0,
+      "hbm_raw_bw_tbps": 8.00,
+      "decode_weight_bits": 4.5,
+      "sustained_hbm_eff": 0.82,
+      "tflops_bf16": 2250.0,
+      "tflops_fp8": 4500.0,
+      "tflops_fp6": 4500.0,
+      "tflops_fp4_dense": 9000.0,
+      "tflops_fp4_sp24": 18000.0,
+      "package_tdp_w": 1000.0,
+      "est_package_bom_usd": 5800.0,
+      "duv_7nm_wafer_node": null,
+      "harvesting_assumed_yield": null
+    },
+    {
+      "name": "Groq LPU",
+      "process_node": "14nm SRAM ASIC",
+      "logic_die_mm2": 725.0,
+      "num_logic_dies": 1,
+      "base_die_mm2": 0.0,
+      "sram_mb": 230.0,
+      "hbm_stacks": 0,
+      "hbm_gb": 0.0,
+      "hbm_raw_bw_tbps": 0.0,
+      "decode_weight_bits": 8.0,
+      "sustained_hbm_eff": 0.0,
+      "tflops_bf16": 188.0,
+      "tflops_fp8": 750.0,
+      "tflops_fp6": 0.0,
+      "tflops_fp4_dense": 0.0,
+      "tflops_fp4_sp24": 0.0,
+      "package_tdp_w": 375.0,
+      "est_package_bom_usd": 850.0,
+      "duv_7nm_wafer_node": null,
+      "harvesting_assumed_yield": null
+    },
+    {
+      "name": "Cerebras WSE-3",
+      "process_node": "TSMC 5nm (EUV)",
+      "logic_die_mm2": 46225.0,
+      "num_logic_dies": 1,
+      "base_die_mm2": 0.0,
+      "sram_mb": 44000.0,
+      "hbm_stacks": 0,
+      "hbm_gb": 0.0,
+      "hbm_raw_bw_tbps": 0.0,
+      "decode_weight_bits": 16.0,
+      "sustained_hbm_eff": 0.0,
+      "tflops_bf16": 0.0,
+      "tflops_fp8": 0.0,
+      "tflops_fp6": 0.0,
+      "tflops_fp4_dense": 0.0,
+      "tflops_fp4_sp24": 125000.0,
+      "package_tdp_w": 23000.0,
+      "est_package_bom_usd": 450000.0,
+      "duv_7nm_wafer_node": null,
+      "harvesting_assumed_yield": null
+    }
+  ]
+}
