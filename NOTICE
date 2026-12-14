@@ -1,0 +1,20 @@
+Chongming-1 (CM1-DUV) Open-Source AI GPU
+Copyright 2026 Chongming-1 Contributors (Cetirzine)
+
+This product is an open-source AI GPU hardware architecture, SystemVerilog RTL,
+verification suite, physics/workload modeling stack, and layout/CAD generator
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+External Open-Source Toolchains, PDKs & Reference Baselines (Not Bundled):
+The local EDA and benchmark pipeline invokes or calibrates against the following
+independently licensed upstream projects installed outside Git tracking under
+`.eda_tools/`:
+- YosysHQ OSS CAD Suite (Yosys, yosys-slang, ABC, SymbiYosys, EQY, Bitwuzla, Z3)
+- OpenSTA & CUDD (The OpenROAD Project)
+- OpenROAD-flow-scripts / ASAP7 7nm FinFET PDK & FakeRAM7 / Sky130HD
+- Verilator & cocotb
+- Chiplet-Actuary (Yinxiao-Feng)
+- ZigZag (KULeuven-MICAS)
+- Vortex / Ventus RISC-V GPGPU
+- gdstk & KLayout
+- PyTorch, Blender, and Fandol Open-Source Chinese Fonts
